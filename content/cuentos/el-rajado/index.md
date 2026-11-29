@@ -3,7 +3,7 @@ title: "El rajado"
 date: 2026-11-28
 description: "Idea original de Javier Martínez Huartos sobre un chisme de barrio"
 # imagen: "ventana.jpg"
-draft: false
+draft: true
 ---
 {{< izquierda >}}
 *Propuesta en el taller de cuento Échame un cuento, del profe Alejo y la biblioteca de la UNAL. Idea original de Javier Martínez Huartos sobre un chisme de barrio*
