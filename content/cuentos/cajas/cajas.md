@@ -2,7 +2,7 @@
 title: "La caja"
 date: 2026-11-26
 description: "Ejercicio de poda y crecimiento"
-draft: false
+draft: true
 ---
 
 Aquella noche de invierno, mientras llovia sobre el pueblo solitario, un hombre caminaba apresurado, mirando constatemente hacía atrás. Llevaba un abrigo negro, tan oscuro como la noche, y de sus manos colgaba un viejo paquete.
