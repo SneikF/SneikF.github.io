@@ -6,6 +6,7 @@
        nota: "…"            → nota pequeña debajo del título
        toc: true            → índice desplegable al principio
        tags: [ … ]          → etiquetas al final
+       fotos: [ … ]         → fotos ocultas a los lados del texto (Guía §8, «Fotos ocultas»)
      ===================================================================== */}}
 {{ define "main" }}
 <article>
@@ -50,8 +51,14 @@
 
   {{/* El texto de la entrada. Las imágenes que contiene pasan por
        _default/_markup/render-image.html (Guía §7). */}}
-  <div class="contenido">
-    {{ .Content }}
+  {{/* Las fotos ocultas (fotos: en el encabezado) acompañan solo al texto, no al título */}}
+  {{ $fo := partial "fotos-ocultas.html" . }}
+  <div class="con-fotos-ocultas"{{ with $fo.alto }} style="min-height: {{ . }}rem"{{ end }}>
+    {{ $fo.antes }}
+    <div class="contenido">
+      {{ .Content }}
+    </div>
+    {{ $fo.despues }}
   </div>
 
   {{/* La autoría («© … · CC BY-SA 4.0 · Cómo citar») está una sola vez, en el pie de página

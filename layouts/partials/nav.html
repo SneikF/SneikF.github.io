@@ -4,9 +4,9 @@
 <nav class="menu">
   {{ range site.Menus.main }}
     {{/* aria-current marca la sección en la que estás; style.css la subraya
-         (regla .menu a[aria-current]). En Microcuentos se marca Cuentos, porque no tiene
-         entrada propia en el menú. */}}
-    <a href="{{ .URL }}"{{ if or ($actual.IsMenuCurrent "main" .) ($actual.HasMenuCurrent "main" .) (and (eq $actual.Section "microcuentos") (eq .PageRef "/cuentos")) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+         (regla .menu a[aria-current]). En Microcuentos se marca Cuentos, y en Reseñas,
+         Opiniones, porque no tienen entrada propia en el menú. */}}
+    <a href="{{ .URL }}"{{ if or ($actual.IsMenuCurrent "main" .) ($actual.HasMenuCurrent "main" .) (and (eq $actual.Section "microcuentos") (eq .PageRef "/cuentos")) (and (eq $actual.Section "resenas") (eq .PageRef "/opiniones")) }} aria-current="page"{{ end }}>{{ .Name }}</a>
   {{ end }}
 </nav>
 <div class="controles">

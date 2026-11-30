@@ -1,7 +1,7 @@
 ---
 title: "Scattered Ashes"
 date: 2024-10-14
-description: "Escribaciones y Creaturas"
+description: "Escribaciones y Creaturas workshop"
 draft: false
 ---
 

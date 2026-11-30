@@ -2,3 +2,7 @@ public/
 resources/_gen/
 .hugo_build.lock
 ideas/
+# Lista de borradores (la genera ./borradores.sh; no se publica)
+BORRADORES.md
+borradores.sh
+GUIA.md

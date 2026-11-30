@@ -16,13 +16,19 @@ P = \begin{pmatrix} P_{1,1} & P_{1,2} \\ P_{2,1} & P_{2,2} \end{pmatrix}
 \qquad 0 < a, b < 1.
 $$
 
+<div class="definicion">
+
 A distribution $\pi = (\pi_1, \pi_2)$ is **stationary** if $\pi P = \pi$ and $\pi_1 + \pi_2 = 1$.
+
+</div>
 
 The first coordinate of $\pi P = \pi$ reads $\pi_1 (1-a) + \pi_2\, b = \pi_1$, that is, $a\,\pi_1 = b\,\pi_2$. Together with $\pi_1 + \pi_2 = 1$:
 
-$$
-\pi = \left( \frac{b}{a+b}, \frac{a}{a+b} \right).
-$$
+<div class="teorema">
+
+The chain has a unique stationary distribution, $\pi = \left( \dfrac{b}{a+b}, \dfrac{a}{a+b} \right)$.
+
+</div>
 
 We can check it numerically by raising $P$ to a large power:
 

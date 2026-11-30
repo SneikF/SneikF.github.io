@@ -83,6 +83,27 @@ subtitulo: "Matemáticas, computación, cuentos y fotos"
 imagen: "img/inicio.jpg"           # opcional: imagen debajo (archivo en static/img/)
 ```
 
+### Fotos ocultas (inicio, secciones y entradas)
+
+Fotos invisibles a los lados del texto que aparecen a color al pasar el mouse. Van en la lista `fotos:` del encabezado de `content/_index.md` (inicio), del `_index.md` de una sección (por ejemplo `content/opiniones/_index.md`) o de cualquier entrada. Puedes poner las que quieras: se alternan izquierda, derecha, izquierda… y se reparten de arriba abajo del texto.
+
+```yaml
+fotos:
+  - "img/yo-index-1.JPG"     # en static/img/
+  - "ventana.jpg"            # en la carpeta de la entrada o de la sección
+  - src: "calle.jpg"         # con opciones (todas opcionales)
+    posicion: "centro-derecha"  # atajo: arriba-, centro- o abajo- + izquierda o derecha
+    lado: "derecha"          # "izquierda" o "derecha" (manda sobre posicion)
+    altura: "centro"         # "arriba", "centro", "abajo" o un número de 0 a 100
+    distancia: "5rem"        # separación con el texto (2rem si no)
+    ancho: "14rem"
+    forma: "1 / 1"
+    giro: -4                 # inclinación en grados
+    girar: "derecha"
+```
+
+Cada reseña en borrador (`content/resenas/`) trae un ejemplo distinto de estas opciones. Si `index.en.md` no tiene `fotos:`, usa las del español; con `fotos: []` no lleva ninguna. No funciona en Fotos ni en Microcuentos, que ya ocupan todo el ancho. Plantilla: `layouts/partials/fotos-ocultas.html`; tamaño y posición: bloque 7 de `style.css` (`.foto-oculta`). Detalles en la guía PDF, §8.
+
 ### Imagen junto al título (opiniones, cuentos o notas)
 
 Convierte la entrada en carpeta, pon la imagen al lado del `index.md` y agrega una línea al encabezado:
@@ -173,6 +194,61 @@ hugo new content microcuentos/la-lluvia/index.md
 
 `title` es opcional. `date` ordena la hoja: el más reciente queda de último, abajo. Con `ocultar_fecha: true` la fecha no se muestra. Las imágenes van en la misma carpeta y se insertan con `![](foto.jpg)`. Apariencia: bloque 17 de `style.css`. Si un microcuento nuevo no aparece, reinicia `hugo server`. Detalles en la guía PDF, §4.
 
+### Reseñas
+
+En Opiniones, en la esquina superior derecha, está el enlace **Reseñas** (y en Reseñas, el enlace **Opiniones** para volver). A diferencia de los microcuentos, cada reseña es una entrada normal, con su propia página, como una opinión:
+
+```
+hugo new content resenas/nombre-del-libro/index.md
+```
+
+La plantilla (`archetypes/resenas.md`) trae `obra` y `autor` como recordatorio; el título, la descripción, las etiquetas y la imagen junto al título funcionan igual que en Opiniones. Para la versión en inglés, `index.en.md` en la misma carpeta. El enlace lateral se configura en `layouts/_default/list.html` y la marca del menú en `layouts/partials/nav.html`. Si una reseña nueva no aparece, reinicia `hugo server`.
+
+### Álbum anuario
+
+Con `anuario: true` en el encabezado, el álbum es una cuadrícula de criaturas (6 por fila; 3 en el celular). Al pasar el mouse sobre una, se corre como una ventana hacia arriba (1.ª fila) o hacia abajo (2.ª fila) y deja ver la foto que está debajo; un clic la abre en el visor. Cada casilla es un bloque de `resources:`:
+
+```yaml
+anuario: true
+resources:
+  - src: "foto-01.jpg"           # la foto de debajo
+    title: "Rata"                # no se ve; lo leen los lectores de pantalla
+    params:
+      criatura: "criatura-01.jpg"  # la imagen de encima
+      simbolo: "鼠"                # va al lado de la casilla
+      abre: "abajo"                # opcional: "arriba" o "abajo"
+```
+
+Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
+
+### Portadas en SVG
+
+Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores. Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
+
+### Álbum tablero de detective
+
+Con `tablero: true` las fotos quedan sueltas, con aspecto de estampilla (borde dentado, margen de papel, marco fino y su nombre abajo), y tus notas, clavadas con chinchetas; todas un poco torcidas. Todo va en blanco y negro y cada pieza toma color al pasar el mouse. Las notas muestran el comienzo y se amplían con un clic, igual que en el tablero pero más grandes y con el texto completo (`AUMENTO` en la parte «Tablero» de `sitio.js`).
+
+```yaml
+tablero: true
+fotos_ocultas: true                 # opcional: fotos invisibles hasta pasar el mouse
+regadas: true                       # opcional: estampillas regadas (pueden encimarse); notas fijas encima
+ampliar: false                      # opcional: nada se amplía con un clic (las notas muestran todo su texto)
+resources:
+  - src: "02-farola.jpg"
+    title: "Estampilla 2"             # nombre, abajo en la estampilla
+    params:
+      id: "farola"                    # nombre para poner notas después de ella (por defecto, el archivo sin extensión)
+      grande: true                    # dos columnas
+notas:
+  - id: "nota-1"
+    titulo: "El sospechoso"           # opcional
+    texto: "Markdown; \n\n = párrafo nuevo"
+    despues: "farola"                 # va después de esa foto o nota (sin él, al final)
+```
+
+Ejemplo: `content/fotos/maquinas-y-sombras/` (borrador). Plantilla: `layouts/partials/tablero.html`; apariencia: bloque 24 de `style.css`; notas ampliadas: parte «Tablero» de `static/js/sitio.js`. Detalles en la guía PDF, §6.
+
 ### Opciones de cada foto de un álbum
 
 Dentro del bloque de cada foto en `resources:` (en `index.md` y también en `index.en.md`):
@@ -205,6 +281,14 @@ Los tonos del modo oscuro están justo debajo, repetidos en dos bloques: cambia 
 El grano de lápiz de los títulos es el filtro `lapiz` en `layouts/_default/baseof.html`; para quitarlo, borra las líneas `filter: url(#lapiz);` del CSS.
 Las fotos se muestran en grises y recuperan el color al pasar el mouse (reglas `img { ... filter: grayscale(1) ... }` e `img:hover`). Para dejarlas siempre a color, borra `filter: grayscale(1) contrast(1.05);`.
 
+### Ver los borradores
+
+```bash
+bash borradores.sh     # escribe BORRADORES.md con todo lo que tiene draft: true
+```
+
+`BORRADORES.md` está en `.gitignore`: es solo para ti, no se sube a GitHub ni se publica. Vuelve a correr el script cuando quieras la lista al día.
+
 ## 4. Publicar
 
 Cada vez que quieras publicar (una entrada nueva, una corrección o fotos):
@@ -233,7 +317,7 @@ Autor, licencia y dominio están en `[params]` de `hugo.toml`. Detalles en la gu
 
 ## Comentarios en el código
 
-Todos los archivos del diseño tienen comentarios en español que explican qué hace cada parte. Cada uno indica en qué capítulo de la guía en PDF (*Cómo actualizar el blog*, versión 4) se trata, por ejemplo `(Guía §8, «Página de inicio»)`. El capítulo 15 del PDF trae el mapa completo de archivos.
+Todos los archivos del diseño tienen comentarios en español que explican qué hace cada parte. Cada uno indica en qué capítulo de la guía en PDF (*Cómo actualizar el blog*, versión 6) se trata, por ejemplo `(Guía §8, «Página de inicio»)`. El capítulo 15 del PDF trae el mapa completo de archivos.
 
 | Archivo | Comentario |
 |---|---|

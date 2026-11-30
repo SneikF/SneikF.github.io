@@ -7,6 +7,7 @@
      Menú flotante   → botón ☰               (partials/menu-flotante.html)
      Secuencias      → fila circular ‹ ›     (fotos/single.html, Guía §6)
      Microcuentos    → hoja regada           (microcuentos/list.html, Guía §4)
+     Tablero         → notas ampliadas       (partials/tablero.html, Guía §6)
      Visor           → foto en grande        (partials/visor.html, Guía §6 «El visor»)
    La apariencia de todo esto está en style.css; aquí solo está el comportamiento.
    Las líneas que empiezan con // y los bloques entre barra-asterisco son comentarios.
@@ -210,6 +211,37 @@
       if (!img.complete) img.addEventListener('load', regar);
     });
     window.addEventListener('resize', regar);   /* si cambia el ancho de la ventana */
+  });
+
+  /* ---------- Tablero (álbum tablero de detective) ----------
+     En un álbum con  tablero: true  (partials/tablero.html), abre en grande la nota en la
+     que se hace clic (o Enter / espacio) y la cierra con ✕, con Esc o con un clic afuera. */
+  document.querySelectorAll('.tablero').forEach(function (tablero) {
+    tablero.querySelectorAll('.tablero-nota').forEach(function (nota) {
+      var abrir = nota.querySelector('.tablero-nota-abrir');
+      var dialogo = nota.querySelector('.tablero-nota-ampliada');
+      if (!abrir || !dialogo || !dialogo.showModal) return;
+      // La nota ampliada es la misma nota, con el mismo ancho relativo: se agranda todo
+      // por un mismo factor (hasta AUMENTO, sin salirse de la ventana), así las líneas
+      // se cortan igual que en el tablero.
+      var AUMENTO = 1.9;
+      function mostrar() {
+        var w = nota.getBoundingClientRect().width;
+        var f = Math.max(1, Math.min(AUMENTO, (window.innerWidth * 0.9) / w));
+        dialogo.style.width = (w * f) + 'px';
+        dialogo.style.fontSize = f + 'rem';
+        dialogo.showModal();
+      }
+      abrir.addEventListener('click', mostrar);
+      abrir.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrar(); }
+      });
+      dialogo.querySelector('.tablero-nota-cerrar').addEventListener('click', function () { dialogo.close(); });
+      dialogo.addEventListener('click', function (e) {   // clic afuera del papel
+        var r = dialogo.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialogo.close();
+      });
+    });
   });
 
   /* ---------- Visor de imágenes ----------

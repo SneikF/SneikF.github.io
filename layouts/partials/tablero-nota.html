@@ -1,0 +1,32 @@
+{{/* tablero-nota.html: una nota del tablero de detective (partials/tablero.html, Guía §6).
+     Recibe: pagina, it (la nota), estilo (inclinación y posición), h (número sacado del
+     id: elige el papel) y ampliar (true: un clic la abre en grande; false: muestra todo
+     el texto y no se abre). */}}
+{{ $n := .it.nota }}
+{{ $texto := .pagina.RenderString (dict "display" "block") ($n.texto | default "") }}
+{{ $papel := add (mod .h 3) 1 }}
+<div class="tablero-pieza tablero-nota{{ if $n.grande }} grande{{ end }} papel-{{ $papel }}{{ if not .ampliar }} completa{{ end }}" data-id="{{ .it.id }}" style="{{ .estilo | safeCSS }}">
+  <span class="chincheta" aria-hidden="true"></span>
+  {{ if .ampliar }}
+    {{/* role="button": se abre con clic, Enter o espacio (sitio.js, «Tablero») */}}
+    <div class="tablero-nota-abrir" role="button" tabindex="0" aria-haspopup="dialog">
+      {{ with $n.titulo }}<p class="tablero-nota-titulo">{{ . }}</p>{{ end }}
+      <div class="tablero-nota-texto">{{ $texto }}</div>
+    </div>
+    {{/* La misma nota, ampliada: mismo papel, letra, chincheta e inclinación, con el
+         texto completo (style.css, .tablero-nota-ampliada) */}}
+    <dialog class="tablero-nota-ampliada">
+      <div class="tablero-nota papel-{{ $papel }}" style="{{ .estilo | safeCSS }}">
+        <span class="chincheta" aria-hidden="true"></span>
+        <button type="button" class="tablero-nota-cerrar" aria-label="{{ i18n "cerrar" }}" title="{{ i18n "cerrar" }}">✕</button>
+        {{ with $n.titulo }}<h2 class="tablero-nota-titulo">{{ . }}</h2>{{ end }}
+        <div class="tablero-nota-texto">{{ $texto }}</div>
+      </div>
+    </dialog>
+  {{ else }}
+    <div class="tablero-nota-fija" tabindex="0">
+      {{ with $n.titulo }}<p class="tablero-nota-titulo">{{ . }}</p>{{ end }}
+      <div class="tablero-nota-texto">{{ $texto }}</div>
+    </div>
+  {{ end }}
+</div>

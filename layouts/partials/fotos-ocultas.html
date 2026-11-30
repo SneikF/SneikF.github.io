@@ -1,0 +1,106 @@
+{{/* =====================================================================
+     fotos-ocultas.html: fotos invisibles a los lados del texto, que aparecen a color
+     al pasar el mouse (Guía §8, «Fotos ocultas»). Sirve en el inicio, en la página de
+     cualquier sección (su _index.md) y en cualquier entrada.
+     Se activa con la lista «fotos» en el encabezado:
+       fotos:
+         - "img/yo-1.jpg"              → archivo en static/img/
+         - "ventana.jpg"               → archivo en la carpeta de la entrada o sección
+         - src: "calle.jpg"            → con opciones (todas opcionales):
+           posicion: "centro-derecha"  →   atajo de altura y lado: "arriba-", "centro-" o
+                                           "abajo-" + "izquierda" o "derecha"
+           lado: "derecha"             →   "izquierda" o "derecha"
+           altura: "centro"            →   "arriba", "centro", "abajo" o un número de 0 a 100
+                                           (% del alto del texto)
+           distancia: "5rem"           →   separación entre la foto y el texto (2rem si no)
+           ancho: "14rem"              →   ancho de la foto
+           forma: "1 / 1"              →   1 / 1 cuadrada, 4 / 5 vertical, 3 / 2 horizontal
+           giro: -4                    →   inclinación en grados (+ horario, − antihorario)
+           girar: "derecha"            →   endereza una foto de la carpeta (como en los álbumes)
+         Si una foto tiene  posicion  y también  lado  o  altura, mandan  lado  y  altura.
+     Sin opciones, las fotos se alternan: la 1.ª a la izquierda, la 2.ª a la derecha, la
+     3.ª a la izquierda… y se reparten de arriba abajo: la primera arriba, la última abajo.
+     Si index.en.md no tiene «fotos», usa las del español; con  fotos: []  no lleva ninguna.
+     Devuelve:  antes / despues  (las fotos que en el celular van arriba / abajo del texto)
+     y  alto  (alto mínimo en rem para que las fotos no se encimen cuando el texto es corto).
+     Lo usan index.html, _default/list.html y _default/single.html.
+     Tamaño y posición por defecto: bloque 7 de style.css (.foto-oculta).
+     ===================================================================== */}}
+{{ $p := . }}
+{{ $fotos := slice }}
+{{ if isset $p.Params "fotos" }}
+  {{ $fotos = $p.Params.fotos | default slice }}
+{{ else }}
+  {{ range $p.Translations }}
+    {{ if and (eq (len $fotos) 0) (isset .Params "fotos") }}{{ $fotos = .Params.fotos | default slice }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ $n := len $fotos }}
+{{ $antes := "" }}
+{{ $porLado := dict "izquierda" (slice) "derecha" (slice) }}
+{{ $despues := "" }}
+{{ range $i, $f := $fotos }}
+  {{/* Una foto puede ser solo el nombre del archivo o un bloque con opciones */}}
+  {{ $o := dict }}
+  {{ if reflect.IsMap $f }}{{ $o = $f }}{{ else }}{{ $o = dict "src" $f }}{{ end }}
+  {{ $src := printf "%v" (index $o "src") }}
+  {{/* Lado: alternado, salvo que la foto diga otro */}}
+  {{ $lado := cond (modBool $i 2) "izquierda" "derecha" }}
+  {{/* posicion: "abajo-izquierda" → altura "abajo" y lado "izquierda" */}}
+  {{ $alturaAtajo := "" }}
+  {{ with index $o "posicion" }}
+    {{ $partes := split (lower .) "-" }}
+    {{ if eq (len $partes) 2 }}{{ $alturaAtajo = index $partes 0 }}{{ $lado = index $partes 1 }}{{ end }}
+  {{ end }}
+  {{ with index $o "lado" }}{{ $lado = lower . }}{{ end }}
+  {{/* Altura: 0 = arriba del texto, 1 = abajo; repartidas en partes iguales */}}
+  {{ $pos := 0.0 }}
+  {{ if gt $n 1 }}{{ $pos = div (float $i) (float (sub $n 1)) }}{{ end }}
+  {{ with $alturaAtajo }}
+    {{ if eq . "arriba" }}{{ $pos = 0.0 }}{{ else if eq . "centro" }}{{ $pos = 0.5 }}{{ else if eq . "abajo" }}{{ $pos = 1.0 }}{{ end }}
+  {{ end }}
+  {{ with index $o "altura" }}
+    {{ $a := lower (printf "%v" .) }}
+    {{ if eq $a "arriba" }}{{ $pos = 0.0 }}{{ else if eq $a "centro" }}{{ $pos = 0.5 }}{{ else if eq $a "abajo" }}{{ $pos = 1.0 }}{{ else }}{{ $pos = div (float $a) 100.0 }}{{ end }}
+  {{ end }}
+  {{/* El archivo: primero en la carpeta de la página; si no, en static/ */}}
+  {{ $url := "" }}
+  {{ with $p.Resources.Get $src }}
+    {{ $img := partial "orientar.html" (dict "img" . "girar" (index $o "girar")) }}
+    {{ $url = ($img.Fit "1000x1000").RelPermalink }}
+  {{ else }}
+    {{ if fileExists (path.Join "static" $src) }}
+      {{ $url = $src | relURL }}
+    {{ else }}
+      {{ errorf "fotos: no encuentro %q (ni junto a %s ni en static/)" $src $p.File.Path }}
+    {{ end }}
+  {{ end }}
+  {{ $estilo := printf "--pos: %.3f;" $pos }}
+  {{ with index $o "ancho" }}{{ $estilo = printf "%s width: %v;" $estilo . }}{{ end }}
+  {{ with index $o "forma" }}{{ $estilo = printf "%s aspect-ratio: %v;" $estilo . }}{{ end }}
+  {{ with index $o "distancia" }}{{ $estilo = printf "%s --distancia: %v;" $estilo . }}{{ end }}
+  {{ with index $o "giro" }}{{ $estilo = printf "%s --giro-oculta: %vdeg;" $estilo . }}{{ end }}
+  {{ $html := printf `<img class="foto-oculta foto-%d %s" src="%s" alt="" tabindex="0" loading="lazy" style="%s">` (add $i 1) $lado $url $estilo }}
+  {{ $porLado = merge $porLado (dict $lado ((index $porLado $lado | default slice) | append $pos)) }}
+  {{/* En el celular: las de la mitad de arriba van antes del texto y las demás, después */}}
+  {{ if lt $pos 0.5 }}{{ $antes = print $antes $html }}{{ else }}{{ $despues = print $despues $html }}{{ end }}
+{{ end }}
+{{/* Alto mínimo: el de una foto (21rem) y, en cada lado, lo suficiente para que dos fotos
+     seguidas no se encimen (cada foto mide unos 20rem; si las agrandas, sube «20.0»).
+     Dos fotos a alturas a y b (de 0 a 1) necesitan  20 + 21 / (b − a)  rem de texto. */}}
+{{ $alto := 0.0 }}
+{{ if gt $n 0 }}{{ $alto = 21.0 }}{{ end }}
+{{ range $l, $lista := $porLado }}
+  {{ $orden := sort $lista }}
+  {{ range $k, $b := $orden }}
+    {{ if gt $k 0 }}
+      {{ $a := index $orden (sub $k 1) }}
+      {{ $d := sub $b $a }}
+      {{ if lt $d 0.05 }}{{ $d = 0.05 }}{{ end }}
+      {{ $necesita := add 20.0 (div 21.0 $d) }}
+      {{ if gt $necesita $alto }}{{ $alto = $necesita }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $alto = math.Ceil $alto }}
+{{ return dict "antes" ($antes | safeHTML) "despues" ($despues | safeHTML) "alto" $alto }}

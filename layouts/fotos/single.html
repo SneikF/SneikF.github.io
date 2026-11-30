@@ -5,6 +5,10 @@
                                    cada una dibujada por partials/lamina.html
        secuencia: true           → descripción arriba y una fila circular de fotos
                                    con botones ‹ › (como la Montaña)
+       anuario: true             → cuadrícula de criaturas que se corren como ventanas
+                                   y dejan ver una foto debajo (partials/anuario.html)
+       tablero: true             → fotos clavadas en un corcho de detective, con una
+                                   lupa que revela el color (partials/tablero.html)
      Los datos de cada foto (title, descripcion, lado) van en «resources:».
      ===================================================================== */}}
 {{ define "main" }}
@@ -23,6 +27,11 @@
 
   {{/* Todas las imágenes de la carpeta del álbum (orden: ver más abajo) */}}
   {{ $imgs := .Resources.ByType "image" }}
+  {{/* Los SVG (por ejemplo una portada.svg) no son fotos del álbum: no se reducen ni se
+       muestran aquí; solo sirven de portada en la página Fotos. */}}
+  {{ $soloFotos := slice }}
+  {{ range $imgs }}{{ if ne .MediaType.SubType "svg" }}{{ $soloFotos = $soloFotos | append . }}{{ end }}{{ end }}
+  {{ $imgs = $soloFotos }}
   {{/* Minititulo y descripción de cada foto: se leen SOLO de «resources:» en el archivo
        de este idioma (index.md o index.en.md). Así, si una foto falta en index.en.md o su
        nombre está mal escrito, la versión en inglés queda sin descripción en vez de mostrar
@@ -62,7 +71,13 @@
   {{ with $ordenadas }}{{ $imgs = . }}{{ end }}
   {{/* .laminas es más ancho que la columna de texto (style.css: .laminas) */}}
   <div class="laminas">
-  {{ if .Params.secuencia }}
+  {{ if .Params.anuario }}
+    {{/* Anuario: criaturas sobre fotos (Guía §6, «Álbum anuario») */}}
+    {{ partial "anuario.html" . }}
+  {{ else if .Params.tablero }}
+    {{/* Tablero de detective (Guía §6, «Álbum tablero de detective») */}}
+    {{ partial "tablero.html" . }}
+  {{ else if .Params.secuencia }}
     {{/* Secuencia: la descripción arriba y debajo una fila de tres fotos con botones ‹ ›.
          Con › entra una foto nueva por la derecha y se conservan las dos anteriores.
          Al abrir una foto, el visor la muestra en grande con la anterior y la siguiente

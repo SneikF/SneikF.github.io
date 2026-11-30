@@ -1,0 +1,138 @@
+{{/* =====================================================================
+     tablero.html: álbum «tablero de detective» (Guía §6, «Álbum tablero de detective»).
+     Se activa con  tablero: true  en el encabezado del index.md del álbum.
+     Fotos sueltas, con aspecto de estampilla, y notas clavadas con chinchetas, un poco
+     torcidas. Todo se ve en blanco y negro hasta pasar el mouse; las notas son textos
+     tuyos que se amplían con un clic. Solo las notas llevan chincheta.
+
+     Cada foto es un bloque de «resources:» (en el orden en que deben salir):
+       - src: "02-farola.jpg"
+         title: "Estampilla 2"            → nombre, abajo en la estampilla
+         params:
+           id: "farola"                   → nombre para ubicar notas después de ella (por
+                                             defecto, el del archivo sin extensión: "02-farola")
+           grande: true                   → ocupa dos columnas
+     Cada nota es un bloque de «notas:» en el encabezado:
+       notas:
+         - id: "nota-1"                   → nombre para ubicar otras notas después de ella
+           titulo: "El sospechoso"        → opcional
+           texto: "…"                     → Markdown; en el tablero se ve el comienzo
+           despues: "farola"              → va justo después de esa foto o nota
+                                             (sin «despues», al final)
+     Con  fotos_ocultas: true  en el encabezado, las fotos (con su papel y su
+     etiqueta) son invisibles hasta pasar el mouse por su lugar; las notas siguen a la vista.
+     Con  regadas: true  las estampillas se riegan por todo el tablero y pueden quedar
+     unas encima de otras; las notas quedan fijas y encima. Con  ampliar: false  ni las
+     fotos ni las notas se amplían con un clic (las notas muestran todo su texto).
+     La portada (portada.*) no sale en el tablero. Estilos: bloque 24 de style.css;
+     notas ampliadas: sitio.js, «Tablero».
+     ===================================================================== */}}
+{{ $p := . }}
+{{ $firmar := ne $p.Params.firma false }}
+{{/* 1. Las fotos, en el orden de los bloques; las que no tienen bloque, después */}}
+{{ $items := slice }}
+{{ $vistas := dict }}
+{{ range $r := $p.Params.resources }}
+  {{ with $p.Resources.Get $r.src }}
+    {{ $items = $items | append (dict "tipo" "foto" "img" . "meta" $r) }}
+    {{ $vistas = merge $vistas (dict (lower .Name) true) }}
+  {{ end }}
+{{ end }}
+{{ range $p.Resources.ByType "image" }}
+  {{ if and (not (index $vistas (lower .Name))) (not (hasPrefix (lower .Name) "portada")) (ne .MediaType.SubType "svg") }}
+    {{ $items = $items | append (dict "tipo" "foto" "img" . "meta" dict) }}
+  {{ end }}
+{{ end }}
+{{/* id de cada foto: params.id o el nombre del archivo sin extensión */}}
+{{ $conId := slice }}
+{{ range $items }}
+  {{ $mp := .meta.params | default dict }}
+  {{ $id := $mp.id | default (path.BaseName .img.Name) }}
+  {{ $conId = $conId | append (merge . (dict "id" $id)) }}
+{{ end }}
+{{ $items = $conId }}
+{{/* 2. Las notas: cada una justo después del id que diga «despues» (también después de
+        otra nota, hasta 4 seguidas); las demás, al final */}}
+{{ $notas := $p.Params.notas | default slice }}
+{{ $puestas := dict }}
+{{ range seq 4 }}
+  {{ $nuevos := slice }}
+  {{ range $it := $items }}
+    {{ $nuevos = $nuevos | append $it }}
+    {{ range $k, $n := $notas }}
+      {{ if and (not (index $puestas (string $k))) (eq (string ($n.despues | default "")) (string $it.id)) }}
+        {{ $nuevos = $nuevos | append (dict "tipo" "nota" "id" ($n.id | default (printf "nota-%d" (add $k 1))) "nota" $n) }}
+        {{ $puestas = merge $puestas (dict (string $k) true) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  {{ $items = $nuevos }}
+{{ end }}
+{{ range $k, $n := $notas }}
+  {{ if not (index $puestas (string $k)) }}
+    {{ $items = $items | append (dict "tipo" "nota" "id" ($n.id | default (printf "nota-%d" (add $k 1))) "nota" $n) }}
+  {{ end }}
+{{ end }}
+{{/* Opciones del encabezado del álbum:
+       fotos_ocultas: true → las fotos son invisibles hasta pasar el mouse
+       regadas: true       → las estampillas se riegan por todo el tablero (pueden quedar
+                             unas encima de otras) y las notas quedan fijas, encima
+       ampliar: false      → ni las fotos ni las notas se amplían con un clic */}}
+{{ $regadas := $p.Params.regadas | default false }}
+{{ $ampliar := ne $p.Params.ampliar false }}
+{{ $fotos := where $items "tipo" "foto" }}
+{{ $lasNotas := where $items "tipo" "nota" }}
+{{/* Regadas: 7 columnas; cada estampilla en su casilla, corrida al azar (siempre lo
+     mismo, sale de su id). Alto del tablero: 9rem por fila de estampillas. */}}
+{{ $cols := 7 }}
+{{ $filas := math.Ceil (div (float (len $fotos)) $cols) }}
+{{ $alto := add (mul $filas 9) 4 }}
+<div class="tablero{{ if $p.Params.fotos_ocultas }} fotos-ocultas{{ end }}{{ if $regadas }} regadas{{ end }}"{{ if $regadas }} style="--alto: {{ $alto }}rem"{{ end }}>
+  {{ range $i, $it := (cond $regadas $fotos $items) }}
+    {{/* Inclinación y corrimiento: salen del id, así que siempre son los mismos */}}
+    {{ $h := crypto.FNV32a $it.id }}
+    {{ $giro := sub (mod $h 11) 5 }}
+    {{ $dx := sub (mod (div $h 11) 25) 12 }}
+    {{ $dy := sub (mod (div $h 275) 31) 15 }}
+    {{ $estilo := printf "--giro: %ddeg; --dx: %dpx; --dy: %dpx" $giro $dx $dy }}
+    {{ if $regadas }}
+      {{/* Posición en el tablero (en %): su casilla más un corrimiento de hasta media casilla */}}
+      {{ $x := add (mul (div 100.0 $cols) (float (mod $i $cols))) (sub (float (mod (div $h 7) 9)) 4.0) }}
+      {{ $y := add (mul (div 100.0 $filas) (float (div $i $cols))) (sub (float (mod (div $h 61) 11)) 5.0) }}
+      {{ $giro = sub (mod $h 25) 12 }}
+      {{ $estilo = printf "--giro: %ddeg; left: %.1f%%; top: %.1f%%; z-index: %d" $giro $x $y (add 1 (mod (div $h 5) 3)) }}
+    {{ end }}
+    {{ if eq $it.tipo "foto" }}
+      {{ $m := $it.meta }}
+      {{ $mp := $m.params | default dict }}
+      {{ $o := partial "orientar.html" (dict "img" $it.img "girar" $mp.girar) }}
+      {{ $vista := $o.Fit "900x900" }}
+      <figure class="tablero-pieza tablero-foto{{ if and $mp.grande (not $regadas) }} grande{{ end }}" data-id="{{ $it.id }}" style="{{ $estilo | safeCSS }}">
+        {{/* La foto como estampilla: borde dentado, margen de papel, marco fino y el nombre
+             abajo (style.css, bloque 24, «Estampillas») */}}
+        <div class="estampilla"><div class="estampilla-papel">
+          {{ if $ampliar }}
+            {{ $grande := $o.Fit "3000x3000" }}
+            {{ if and $firmar (ne $mp.firma false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
+            <a class="marco ampliable" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $m.title }}" loading="lazy"></a>
+          {{ else }}
+            <span class="marco" tabindex="0"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $m.title }}" loading="lazy"></span>
+          {{ end }}
+          {{ with $m.title }}<figcaption class="tablero-etiqueta">{{ . }}</figcaption>{{ end }}
+        </div></div>
+      </figure>
+    {{ else }}
+      {{ partial "tablero-nota.html" (dict "pagina" $p "it" $it "estilo" $estilo "h" $h "ampliar" $ampliar) }}
+    {{ end }}
+  {{ end }}
+  {{/* Regadas: las notas van aparte, fijas y encima de las estampillas */}}
+  {{ if $regadas }}
+    <div class="tablero-notas">
+      {{ range $lasNotas }}
+        {{ $h := crypto.FNV32a .id }}
+        {{ $estilo := printf "--giro: %ddeg" (sub (mod $h 7) 3) }}
+        {{ partial "tablero-nota.html" (dict "pagina" $p "it" . "estilo" $estilo "h" $h "ampliar" $ampliar) }}
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

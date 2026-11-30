@@ -1,0 +1,51 @@
+{{/* =====================================================================
+     anuario.html: álbum «anuario» (Guía §6, «Álbum anuario»). Se activa con
+     anuario: true  en el encabezado del index.md del álbum.
+     Una cuadrícula de criaturas (6 por fila; 3 en el celular). Al pasar el mouse
+     sobre una criatura (o al tocarla), se corre como una ventana hacia arriba o hacia
+     abajo y deja ver la foto que está debajo. Un clic en la foto la abre en el visor.
+     Cada casilla es un bloque de «resources:»:
+       - src: "foto-01.jpg"          → la foto que queda debajo
+         title: "Rata"               → nombre (lo leen los lectores de pantalla y el visor)
+         params:
+           criatura: "criatura-01.jpg"  → la imagen de encima (la criatura)
+           simbolo: "鼠"                → el símbolo que va al lado de la casilla
+           abre: "abajo"                → opcional: hacia dónde se corre ("arriba" o "abajo");
+                                          por defecto, la 1.ª fila hacia arriba y la 2.ª hacia abajo
+     Las casillas salen en el orden de los bloques. Estilos: bloque 23 de style.css.
+     ===================================================================== */}}
+{{ $p := . }}
+{{ $firmar := ne $p.Params.firma false }}
+<div class="anuario">
+  {{ range $i, $r := $p.Params.resources }}
+    {{ $rp := $r.params | default dict }}
+    {{ $foto := $p.Resources.Get $r.src }}
+    {{ if not $foto }}{{ errorf "anuario: no encuentro la foto %q en %s" $r.src $p.File.Dir }}{{ end }}
+    {{ $criatura := false }}
+    {{ with $rp.criatura }}
+      {{ $criatura = $p.Resources.Get . }}
+      {{ if not $criatura }}{{ errorf "anuario: no encuentro la criatura %q en %s" . $p.File.Dir }}{{ end }}
+    {{ end }}
+    {{/* Fila de 6: las de la 1.ª, 3.ª… fila se abren hacia arriba; las otras, hacia abajo */}}
+    {{ $abre := cond (modBool (div $i 6) 2) "arriba" "abajo" }}
+    {{ with $rp.abre }}{{ $abre = lower . }}{{ end }}
+    {{/* Copias reducidas: casilla vertical 4:9 (600×1350) y grande para el visor */}}
+    {{ $o := partial "orientar.html" (dict "img" $foto "girar" $rp.girar) }}
+    {{ $vista := $o.Fill "600x1350 Center" }}
+    {{ $grande := $o.Fit "3000x3000" }}
+    {{ if and $firmar (ne $rp.firma false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
+    <figure class="anuario-casilla abre-{{ $abre }}" tabindex="0">
+      {{/* Símbolo al lado: encima de la casilla en las que abren hacia arriba y debajo
+           en las que abren hacia abajo (sigue el movimiento de la ventana) */}}
+      {{ with $rp.simbolo }}<span class="anuario-simbolo" aria-hidden="true">{{ . }}</span>{{ end }}
+      <div class="anuario-ventana">
+        <a class="ampliable anuario-foto" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $r.title }}" loading="lazy"></a>
+        {{ with $criatura }}
+          {{ $c := (partial "orientar.html" (dict "img" .)).Fill "600x1350 Center" }}
+          <div class="anuario-criatura"><img src="{{ $c.RelPermalink }}" width="{{ $c.Width }}" height="{{ $c.Height }}" alt="" loading="lazy"></div>
+        {{ end }}
+      </div>
+      {{ with $r.title }}<figcaption class="solo-lectores">{{ . }}</figcaption>{{ end }}
+    </figure>
+  {{ end }}
+</div>

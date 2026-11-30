@@ -9,7 +9,7 @@
      4. Cabecera                                §10 Barra superior
      5. Menú flotante                           §10
      6. Títulos alineados a la izquierda        §9 Otros ajustes
-     7. Portada / Presentación del inicio       §8 Página de inicio
+     7. Portada y fotos ocultas                 §8 Página de inicio, Fotos ocultas
      8. Nombre y menú en las secciones          §10
      9. Listas de entradas                      §4, §10
     10. Entradas (nota del título, comillas)    §2, §5
@@ -25,6 +25,8 @@
     20. Números de lámina                       §6
     21. Altura del texto junto a la foto        §6 alinear_texto
     22. Citas (canciones, poemas, libros)       §5
+    23. Anuario (al final del archivo)          §6 Álbum anuario
+    24. Tablero de detective (al final)         §6 Álbum tablero de detective
 
    Unidades: 1rem = 16 px (el tamaño de letra normal del navegador).
    vw / vh = porcentaje del ancho / alto de la ventana (100vw = todo el ancho).
@@ -98,6 +100,12 @@ html.cambiando-idioma body { visibility: hidden; }
    la página es una columna del alto de la ventana y el contenido (main) crece para llenar
    el espacio que sobre. (width: 100% mantiene centrados la cabecera, el contenido y el pie.) */
 body { min-height: 100vh; display: flex; flex-direction: column; }
+/* La página nunca se corre hacia los lados. Varias piezas salen a propósito de la columna
+   de texto (títulos que sobresalen a la izquierda, portadas de Fotos inclinadas y que
+   crecen al pasar el mouse, fotos ocultas a los lados, Anuario y tablero más anchos). Si
+   alguna pasa el borde de la ventana (ventana angosta, zoom del navegador), lo que sobra
+   se recorta en vez de abrir un desplazamiento horizontal. (Guía §9, «Otros ajustes».) */
+html, body { overflow-x: clip; }
 body > header.sitio, body > main, body > footer.sitio { width: 100%; }
 body > main { flex: 1 0 auto; }
 main.columna { padding-top: 3rem; padding-bottom: 1rem; }
@@ -269,34 +277,44 @@ header.entrada.con-imagen {
 /* Oculto a la vista, pero lo leen buscadores y lectores de pantalla */
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Presentación del inicio: el texto queda centrado y lo acompañan dos fotos invisibles,
-   una arriba a la izquierda y otra abajo a la derecha.
-   Cada una aparece a color al pasar el mouse sobre ella.
-   (Guía §8, «Página de inicio»)
+/* Fotos ocultas: invisibles a los lados del texto; cada una aparece a color al pasar el
+   mouse. Sirven en el inicio, en la página de una sección y en cualquier entrada
+   (lista «fotos» en el encabezado; partials/fotos-ocultas.html). (Guía §8, «Fotos ocultas»)
+   Por defecto se alternan: la 1.ª a la izquierda, la 2.ª a la derecha… y se reparten de
+   arriba abajo del texto (la primera arriba, la última abajo).
      width         = ancho de la foto (16rem ≈ 256 px)
      aspect-ratio  = forma: 4 / 5 vertical, 1 / 1 cuadrada, 3 / 2 horizontal
-     top / bottom  = distancia al borde de arriba / de abajo del texto
      right: calc(100% + 2rem) = la foto queda 2rem a la IZQUIERDA del texto
      left:  calc(100% + 2rem) = la foto queda 2rem a la DERECHA del texto
-   Si agrandas .foto-1, sube también min-height de .presentacion (alto de la foto + un poco).
+     --pos         = altura: 0 arriba, 1 abajo (la pone la plantilla; se cambia con
+                     altura: o posicion: en el encabezado).
+     --distancia   = separación con el texto (distancia: en el encabezado; 2rem si no)
+     --giro-oculta = inclinación (giro: en el encabezado; 0 si no) translateY hace que con 1 la foto quede
+                     con su borde de abajo al final del texto, sin salirse.
+   El alto mínimo del texto (para que las fotos no se encimen si el texto es corto) lo
+   calcula la plantilla según cuántas fotos hay. Si agrandas las fotos, súbelo en
+   partials/fotos-ocultas.html («Alto mínimo»).
    opacity: 0 = invisible; pon 1 para que se vean siempre. */
-.presentacion { position: relative; min-height: 21rem; }   /* espacio para la foto de arriba (su alto + un poco) */
+.con-fotos-ocultas { position: relative; }
 .foto-oculta {
   position: absolute; object-fit: cover;
+  top: calc(var(--pos, 0) * 100%);
+  transform: translateY(calc(var(--pos, 0) * -100%)) rotate(var(--giro-oculta, 0deg));
   opacity: 0;
   transition: opacity 0.5s ease, filter 0.5s ease;
 }
 .foto-oculta:hover, .foto-oculta:focus { opacity: 1; filter: none; z-index: 2; }
-.foto-1 { width: 16rem; aspect-ratio: 4 / 5; top: 0.4rem; right: calc(100% + 2rem); }   /* arriba a la izquierda */
-.foto-2 { width: 13rem;  aspect-ratio: 3 / 4; bottom: 0;   left: calc(100% + 2rem); }    /* abajo a la derecha */
+.foto-oculta.izquierda { width: 16rem; aspect-ratio: 4 / 5; right: calc(100% + var(--distancia, 2rem)); }   /* a la izquierda del texto */
+.foto-oculta.derecha   { width: 13rem; aspect-ratio: 3 / 4; left: calc(100% + var(--distancia, 2rem)); }    /* a la derecha del texto */
+/* Para cambiar solo una foto, usa su número: .foto-1, .foto-2, .foto-3…  Por ejemplo,
+   .inicio .foto-2 { width: 15rem; }  cambia solo la segunda foto del inicio. */
 .presentacion .intro p:last-child { margin-bottom: 0; }
-/* Sin espacio a los lados (pantallas angostas): una foto arriba y otra abajo del texto */
-/* Si no caben a los lados (pantallas de menos de ~1280 px), van arriba y abajo del texto */
+/* Si no caben a los lados (pantallas de menos de ~1280 px), las fotos de la mitad de arriba
+   van encima del texto y las demás debajo; las de la derecha, contra el borde derecho. */
 @media (max-width: 80rem) {
-  .presentacion { min-height: 0; display: flex; flex-direction: column; }
-  .foto-oculta { position: static; width: 13rem; }
-  .foto-1 { order: -1; margin-bottom: 1.2rem; }
-  .foto-2 { align-self: flex-end; margin-top: 1.2rem; }
+  .con-fotos-ocultas { min-height: 0 !important; }
+  .foto-oculta { position: static; display: block; width: 13rem !important; transform: rotate(var(--giro-oculta, 0deg)); margin: 1.2rem 0; }
+  .foto-oculta.derecha { margin-left: auto; }
 }
 
 /* ---------- 8. En las secciones: nombre y menú en gris, negro al pasar el mouse ---------- */
@@ -553,13 +571,24 @@ figure.secuencia-bloque { margin: 0; }
 /* Tamaños, giros y desfases distintos para que no queden en fila.
    7n+1 = álbumes 1, 8, 15…; 7n+2 = 2, 9, 16…  Se repite cada 7 álbumes.
    --ancho-foto = ancho · --giro = inclinación (0deg = recta) · --desfase = sube (−) o baja (+) */
-.album:nth-child(7n+1) { --ancho-foto: 17rem; --giro: -3deg;   --desfase: 1.2rem; }
-.album:nth-child(7n+2) { --ancho-foto: 13rem; --giro: 2.5deg;  --desfase: -1.6rem; }
-.album:nth-child(7n+3) { --ancho-foto: 20rem; --giro: -1.2deg; --desfase: 2.2rem; }
+.album:nth-child(7n+1) { --ancho-foto: 17rem; --giro: -5deg;   --desfase: 1.2rem; }
+.album:nth-child(7n+2) { --ancho-foto: 13rem; --giro: 6deg;    --desfase: -1.6rem; }
+.album:nth-child(7n+3) { --ancho-foto: 20rem; --giro: -2.5deg; --desfase: 2.2rem; }
 .album:nth-child(7n+4) { --ancho-foto: 14rem; --giro: 4deg;    --desfase: -0.6rem; }
-.album:nth-child(7n+5) { --ancho-foto: 18rem; --giro: -2.2deg; --desfase: 1.6rem; }
-.album:nth-child(7n+6) { --ancho-foto: 15rem; --giro: 1.5deg;  --desfase: -2rem; }
-.album:nth-child(7n+7) { --ancho-foto: 16rem; --giro: -4deg;   --desfase: 0.8rem; }
+.album:nth-child(7n+5) { --ancho-foto: 18rem; --giro: -3.5deg; --desfase: 1.6rem; }
+.album:nth-child(7n+6) { --ancho-foto: 15rem; --giro: 3deg;    --desfase: -2rem; }
+.album:nth-child(7n+7) { --ancho-foto: 16rem; --giro: -6deg;   --desfase: 0.8rem; }
+/* Portada redonda (portada_forma: "circulo" en el encabezado del álbum, Guía §6):
+   sin el marco blanco; la foto se recorta en círculo. La portada debe ser cuadrada,
+   con el círculo ocupando toda la imagen. */
+.album.circulo { margin: 0 2.5rem; padding: 0; background: none; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22); }
+.album.circulo img { border-radius: 50%; }
+.album.circulo .album-titulo { inset: 0; border-radius: 50%; }
+/* Tamaño propio (portada_ancho: en el encabezado del álbum): manda también en el celular */
+.album.con-ancho { --ancho-foto: var(--ancho-propio) !important; }
+/* Portada invisible hasta pasar el mouse (portada_oculta: true); con el teclado, al llegar con Tab */
+.album.oculta { opacity: 0; transition: opacity 0.5s ease, transform 0.35s ease, box-shadow 0.35s ease; }
+.album.oculta:hover, .album.oculta:focus-visible { opacity: 1; }
 /* Título centrado sobre la portada */
 .album-titulo {
   position: absolute; inset: 0.55rem;
@@ -802,4 +831,183 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
   .cita-dos-columnas { width: auto; max-width: 100%; left: 0; transform: none; }
   .cita-dos-columnas .cita-texto { display: block; }
   .cita-columna + .cita-columna { margin-top: 1.6rem; }   /* mismo espacio que entre estrofas */
+}
+
+/* ---------- 23. Anuario (layouts/partials/anuario.html, Guía §6 «Álbum anuario») ----------
+   Cuadrícula de criaturas, 6 por fila. Cada casilla es una ventana: la criatura está
+   encima de la foto y, al pasar el mouse (o al tocarla), se corre hacia arriba o hacia
+   abajo y deja ver la foto.
+     --columnas    = casillas por fila (6; en el celular, 3)
+     aspect-ratio  = forma de cada casilla: 4 / 9 alta y angosta
+     --recorrido   = cuánto se corre la criatura: 100% del todo; 85% deja ver un borde
+     transition    = 0.7s es la duración del movimiento
+   Las criaturas se ven siempre a color; las fotos, en grises hasta pasar el mouse. */
+.anuario {
+  --columnas: 6; --recorrido: 100%;
+  display: grid; grid-template-columns: repeat(var(--columnas), 1fr);
+  gap: 2.6rem 0;                          /* espacio entre filas (para los símbolos); 0 entre columnas */
+  width: min(94vw, 68rem); margin: 0 auto; margin-left: 50%; transform: translateX(-50%);
+}
+.anuario-casilla { position: relative; margin: 0; outline: none; }
+.anuario-ventana { position: relative; overflow: hidden; aspect-ratio: 4 / 9; }
+.anuario-foto, .anuario-foto img, .anuario-criatura, .anuario-criatura img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.anuario-criatura {
+  position: absolute; inset: 0; z-index: 1;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  box-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.35);
+}
+.anuario-criatura img { filter: none; }   /* criaturas a color */
+.anuario-casilla.abre-arriba:hover .anuario-criatura,
+.anuario-casilla.abre-arriba:focus-within .anuario-criatura { transform: translateY(calc(-1 * var(--recorrido))); }
+.anuario-casilla.abre-abajo:hover .anuario-criatura,
+.anuario-casilla.abre-abajo:focus-within .anuario-criatura { transform: translateY(var(--recorrido)); }
+.anuario-casilla:hover .anuario-foto img, .anuario-casilla:focus-within .anuario-foto img { filter: none; }
+/* El símbolo: encima de la casilla si abre hacia arriba, debajo si abre hacia abajo */
+.anuario-simbolo {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-size: 1.5rem; line-height: 1; color: var(--tenue); transition: color 0.4s;
+}
+.abre-arriba .anuario-simbolo { bottom: calc(100% + 0.6rem); }
+.abre-abajo .anuario-simbolo { top: calc(100% + 0.6rem); }
+.anuario-casilla:hover .anuario-simbolo, .anuario-casilla:focus-within .anuario-simbolo { color: var(--grafito-fuerte); }
+.laminas:has(> .anuario) { margin-top: 5rem; }
+@media (max-width: 48rem) {
+  .anuario { --columnas: 3; gap: 2.6rem 0; }
+}
+
+/* ---------- 24. Tablero de detective (partials/tablero.html, Guía §6) ----------
+   Fotos sueltas y notas clavadas con chinchetas (solo las notas llevan chincheta), un poco
+   torcidas, sobre el fondo de la página.
+   Las fotos se ven en blanco y negro hasta pasar el mouse, como en todo el blog.
+     --columnas      = piezas por fila (4; 2 en el celular)
+     gap             = espacio entre piezas
+     .tablero-nota   = los papeles de texto; .papel-1, -2, -3 son sus tres colores
+     -webkit-line-clamp: 7 = cuántas líneas de la nota se ven antes de ampliarla
+     .tablero-nota-ampliada = la nota abierta en grande */
+.tablero {
+  position: relative; --columnas: 4;
+  display: grid; grid-template-columns: repeat(var(--columnas), 1fr);
+  gap: 3.5rem 2.6rem; padding: 1.5rem 0.5rem 3rem; align-items: start;
+}
+.tablero-pieza {
+  position: relative; z-index: 2; margin: 0;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--giro, 0deg));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+}
+.tablero-pieza.grande { grid-column: span 2; }
+/* Estampillas: cada foto del tablero es una estampilla.
+     --estampilla  = ancho de la estampilla (10.5rem; las «grande», 17rem)
+     --dientes     = separación entre perforaciones (12px); --hueco = su radio (3.6px)
+     padding       = el margen de papel (el de abajo es más alto para el nombre)
+     .estampilla a = el marco fino alrededor de la imagen
+   La sombra va en la figura (drop-shadow) porque la estampilla está recortada (mask). */
+.tablero-foto {
+  box-shadow: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  width: min(100%, var(--estampilla, 10.5rem)); justify-self: center;
+}
+.tablero-foto.grande { --estampilla: 17rem; }
+/* Dos recortes anidados, cada uno anclado a sus bordes, para que las perforaciones caigan
+   siempre justo en el filo: .estampilla hace las de los lados y .estampilla-papel las de
+   arriba y abajo. El paso de transparente a opaco dura 1.2px para que el borde salga liso. */
+.estampilla {
+  --dientes: 12px; --hueco: 3.6px;
+  --perforacion: transparent calc(var(--hueco) - 0.6px), #000 calc(var(--hueco) + 0.6px);
+  -webkit-mask:
+    radial-gradient(circle at 0 50%, var(--perforacion)) 0 50% / 51% var(--dientes) repeat-y,
+    radial-gradient(circle at 100% 50%, var(--perforacion)) 100% 50% / 51% var(--dientes) repeat-y;
+          mask:
+    radial-gradient(circle at 0 50%, var(--perforacion)) 0 50% / 51% var(--dientes) repeat-y,
+    radial-gradient(circle at 100% 50%, var(--perforacion)) 100% 50% / 51% var(--dientes) repeat-y;
+  position: relative; filter: grayscale(1); transition: filter 0.4s ease;
+}
+.estampilla-papel {
+  position: relative; background: #f3eee0; padding: 12px 12px 30px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, var(--perforacion)) 50% 0 / var(--dientes) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, var(--perforacion)) 50% 100% / var(--dientes) 51% repeat-x;
+          mask:
+    radial-gradient(circle at 50% 0, var(--perforacion)) 50% 0 / var(--dientes) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, var(--perforacion)) 50% 100% / var(--dientes) 51% repeat-x;
+}
+.estampilla .marco { display: block; padding: 3px; border: 1px solid #2d3a6b; box-shadow: 0 0 0 3px #f3eee0, 0 0 0 4px rgba(45, 58, 107, 0.5); }
+.tablero-foto img { display: block; width: 100%; height: auto; }
+.tablero-foto:hover .estampilla, .tablero-foto:focus-within .estampilla { filter: none; }
+.tablero-foto:hover img, .tablero-foto:focus-within img { filter: none; }   /* toda la foto, no solo la imagen */
+.chincheta {
+  position: absolute; z-index: 4; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7b6b, #b3221a 60%, #6d120d);
+  box-shadow: 1px 4px 4px rgba(0, 0, 0, 0.35);
+}
+.tablero-etiqueta, .tablero-nota-titulo { text-transform: uppercase; }
+.tablero-nota-titulo { font-family: "Courier New", Courier, monospace; letter-spacing: 0.06em; color: #2a2a2a; }
+.tablero-etiqueta {
+  position: absolute; left: 12px; right: 12px; bottom: 9px; text-align: center;
+  font-family: Georgia, "Times New Roman", serif; font-size: 0.62rem; line-height: 1.2; letter-spacing: 0.14em;
+  color: #2d3a6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* fotos_ocultas: true → cada foto es invisible hasta pasar el mouse (o tocarla); al
+   aparecer, toma color, como siempre. Para que se insinúen
+   apenas, cambia opacity: 0 por 0.06. */
+.tablero.fotos-ocultas .tablero-foto { opacity: 0; transition: opacity 0.5s ease; }
+.tablero.fotos-ocultas .tablero-foto:hover, .tablero.fotos-ocultas .tablero-foto:focus-within { opacity: 1; }
+/* Notas: papeles con texto a máquina */
+.tablero-nota { padding: 1.2em 1.1em 1em; color: #2a2a2a; font-size: 1rem; }
+.tablero-nota.papel-1 { background: #f3ecd8; }
+.tablero-nota.papel-2 { background: #f6e7a8; }
+.tablero-nota.papel-3 { background: #eef1f3 repeating-linear-gradient(transparent 0 1.38em, rgba(60, 90, 150, 0.22) 1.38em calc(1.38em + 1px)); }
+.tablero-nota-abrir { display: block; cursor: zoom-in; outline-offset: 4px; }
+.tablero-nota-titulo { font-size: 0.95em; font-weight: 700; margin: 0 0 0.5em; }
+.tablero-nota .tablero-nota-texto {
+  font-family: "Courier New", Courier, monospace; font-size: 0.95em; line-height: 1.45;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden;
+}
+.tablero-nota .tablero-nota-texto p { margin: 0 0 0.5em; }
+.tablero-nota:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+/* Blanco y negro, como las fotos: las notas y sus chinchetas van en grises y toman color
+   al pasar el mouse. La nota ampliada se ve a color. */
+.tablero-nota, .tablero-pieza .chincheta { filter: grayscale(1); transition: filter 0.4s ease; }
+.tablero-nota:hover, .tablero-nota:focus-within,
+.tablero-pieza:hover .chincheta, .tablero-pieza:focus-within .chincheta,
+.tablero-nota-ampliada .tablero-nota, .tablero-nota-ampliada .chincheta { filter: none; }
+/* La nota ampliada (un <dialog>): la misma nota del tablero, agrandada y con el texto
+   completo. sitio.js («Tablero», AUMENTO) le da el ancho y el tamaño de letra para que
+   se vea igual que en el tablero, solo que más grande. */
+.tablero-nota-ampliada {
+  max-width: 92vw; max-height: none; overflow: visible; border: 0; padding: 0;
+  background: none; color: #2a2a2a;
+}
+.tablero-nota-ampliada::backdrop { background: rgba(20, 18, 15, 0.7); }
+.tablero-nota-ampliada .tablero-nota {
+  position: relative; transform: rotate(var(--giro)); font-size: 1em;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+.tablero-nota-ampliada .chincheta { width: 1em; height: 1em; margin-left: -0.5em; top: -0.45em; }
+.tablero-nota-ampliada .tablero-nota-texto { display: block; -webkit-line-clamp: none; max-height: 75vh; overflow: auto; }
+.tablero-nota-cerrar {
+  position: absolute; top: 0.3rem; right: 0.5rem; border: 0; background: none;
+  font-size: 1rem; color: #555; cursor: pointer;
+}
+/* regadas: true → las estampillas se riegan por todo el tablero (cada una en su casilla
+   de 7 columnas, corrida al azar) y pueden quedar unas encima de otras; las notas quedan
+   fijas, repartidas en 3 columnas y siempre encima. Alto del tablero: --alto (lo calcula
+   la plantilla: 9rem por fila de estampillas).
+     width de .tablero.regadas .tablero-foto = tamaño de cada estampilla (hasta 8rem,
+     siempre más pequeña que las notas) */
+.tablero.regadas { display: block; position: relative; height: var(--alto, 40rem); padding: 0; margin: 2rem 0 3rem; }
+.tablero.regadas .tablero-foto { position: absolute; width: clamp(4.5rem, 12%, 8rem); }
+.tablero.regadas .tablero-foto:hover, .tablero.regadas .tablero-foto:focus-within { z-index: 9 !important; }
+.tablero-notas {
+  position: absolute; inset: 0; z-index: 10; pointer-events: none;
+  display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-around; justify-items: center; align-items: start;
+}
+.tablero-notas .tablero-nota { pointer-events: auto; width: min(15rem, 92%); }
+/* ampliar: false → las notas no se abren: muestran todo su texto */
+.tablero-nota.completa .tablero-nota-texto { display: block; -webkit-line-clamp: none; overflow: visible; }
+.tablero-nota-fija { outline-offset: 4px; }
+.estampilla span.marco { outline-offset: 2px; }
+@media (max-width: 48rem) {
+  .tablero { --columnas: 2; gap: 2.5rem 1.4rem; }
+  .tablero-notas { grid-template-columns: 1fr; }
 }

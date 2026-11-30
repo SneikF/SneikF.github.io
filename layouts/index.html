@@ -4,7 +4,8 @@
        subtitulo: "…"   → la frase gris de arriba
        fotos: [ … ]     → las fotos invisibles (archivos en static/img/)
        el texto debajo del encabezado → tu presentación
-     El tamaño y la posición de las fotos se cambian en style.css: .foto-1 y .foto-2.
+     Las fotos las pone partials/fotos-ocultas.html (Guía §8, «Fotos ocultas»); su tamaño
+     y su posición se cambian en el bloque 7 de style.css (.foto-oculta).
      ===================================================================== */}}
 {{ define "main" }}
 <section class="portada">
@@ -15,17 +16,14 @@
 </section>
 
 {{/* Texto de presentación (el cuerpo de content/_index.md) con fotos invisibles
-     (lista «fotos» en el encabezado; archivos en static/img/): la primera arriba a la
-     izquierda y la segunda abajo a la derecha. Aparecen a color al pasar el mouse. */}}
-<section class="presentacion">
+     (lista «fotos» en el encabezado): se alternan a la izquierda y a la derecha del texto,
+     de arriba abajo, y aparecen a color al pasar el mouse. Puedes poner las que quieras. */}}
+{{ $fo := partial "fotos-ocultas.html" . }}
+<section class="presentacion con-fotos-ocultas"{{ with $fo.alto }} style="min-height: {{ . }}rem"{{ end }}>
+  {{ $fo.antes }}
   <div class="intro">
     {{ .Content }}
   </div>
-  {{/* Por cada foto de la lista crea <img class="foto-oculta foto-1">, foto-2, foto-3…
-       ($i empieza en 0, por eso se le suma 1). Si agregas una tercera foto a la lista,
-       necesitas también una regla .foto-3 en style.css que diga dónde va. */}}
-  {{ range $i, $f := .Params.fotos }}
-    <img class="foto-oculta foto-{{ add $i 1 }}" src="{{ $f | relURL }}" alt="" tabindex="0" loading="lazy">
-  {{ end }}
+  {{ $fo.despues }}
 </section>
 {{ end }}

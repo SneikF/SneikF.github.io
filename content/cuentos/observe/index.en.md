@@ -1,25 +1,26 @@
 ---
-title: "Two guardians"
+title: "Two Guardians"
 date: 2026-11-17
-description: "The last keeper of a coast without ships."
+description: "Visiting the past"
 imagen: "reflejo.jpeg"
 draft: true
 ---
+*National Astronomical Observatory*
+{{< cita autor="Robert Walser," obra="Jakob von Gunten" >}}
+If I were rich, I wouldn't dream of traveling around the world. True, it wouldn't be bad at all. But the prospect of getting to know other countries so fleetingly doesn't excite me in the least.
+{{< /cita >}}
 
-*Example story with an image next to the title and images in the text: replace it with one of yours.*
 
-No ship has passed this coast in twenty years, but Elías still climbs the hundred and twelve steps every evening to turn on the light.
+<!-- No ship has passed this coast in twenty years, but Elías still climbs the hundred and twelve steps every evening to turn on the light. -->
 
-![The sea from the tower](escaleras.jpeg "What Elías sees from up there, every day")
+![The sea from the tower](escaleras.jpeg "What the guardian doesn't know")
 
-In town they say he's mad. He says someone has to let the sea know the coast is still there.
+
 
 {{< foto src="neblina.jpeg" titulo="The tower by day" >}}
-By day the lighthouse looks like a toy left on the rocks.
-
-Nobody climbs it but him.
+I saw nothing else...
 {{< /foto >}}
 
 {{< foto src="datum.jpeg" />}}
 
-One foggy night, for the first time in twenty years, someone answered him from the water with three flashes.
+The datum was her

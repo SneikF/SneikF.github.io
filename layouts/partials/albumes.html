@@ -1,20 +1,75 @@
 {{/* Recibe una lista de álbumes y los muestra «regados», como fotos sobre una mesa:
      solo la portada y el título centrado encima. */}}
 {{/* (Guía §6 y §9: tamaños, giros y desfases en style.css, reglas .album:nth-child) */}}
+{{/* Las portadas redondas (portada_forma: "circulo") nunca quedan juntas, sean cuantas
+     sean, y siguen saliendo en lugares al azar:
+       1. la lista ya llega barajada (fotos/list.html usa shuffle);
+       2. entre cada par de redondas se reservan 2 portadas normales (1 si no alcanzan);
+       3. las demás normales se reparten al azar entre todos los huecos (antes de la
+          primera redonda, entre ellas y después de la última).
+     Solo quedarían juntas si no hay normales suficientes para separarlas. */}}
+{{ $redondas := slice }}
+{{ $normales := slice }}
+{{ range . }}
+  {{ if eq (lower (.Params.portada_forma | default "")) "circulo" }}{{ $redondas = $redondas | append . }}{{ else }}{{ $normales = $normales | append . }}{{ end }}
+{{ end }}
+{{ $k := len $redondas }}
+{{ $n := len $normales }}
+{{ $orden := $normales }}
+{{ if gt $k 0 }}
+  {{/* Mínimo de normales entre dos redondas */}}
+  {{ $min := 0 }}
+  {{ if ge $n (mul 2 (sub $k 1)) }}{{ $min = 2 }}{{ else if ge $n (sub $k 1) }}{{ $min = 1 }}{{ end }}
+  {{/* $huecos: cuántas normales van en cada hueco (0 = antes de la primera redonda,
+       $k = después de la última). Los de en medio empiezan con el mínimo. */}}
+  {{ $huecos := dict }}
+  {{ range $j := seq 0 $k }}
+    {{ $huecos = merge $huecos (dict (string $j) (cond (and (gt $j 0) (lt $j $k)) $min 0)) }}
+  {{ end }}
+  {{ $resto := sub $n (mul $min (sub $k 1)) }}
+  {{ if gt $resto 0 }}
+    {{ range seq $resto }}
+      {{ $j := string (index (shuffle (seq 0 $k)) 0) }}
+      {{ $huecos = merge $huecos (dict $j (add (index $huecos $j) 1)) }}
+    {{ end }}
+  {{ end }}
+  {{/* Armar el orden: normales del hueco 0, redonda 1, normales del hueco 1, … */}}
+  {{ $orden = slice }}
+  {{ $i := 0 }}
+  {{ range $j := seq 0 $k }}
+    {{ $cuantas := index $huecos (string $j) }}
+    {{ if gt $cuantas 0 }}
+      {{ range seq $cuantas }}{{ $orden = $orden | append (index $normales $i) }}{{ $i = add $i 1 }}{{ end }}
+    {{ end }}
+    {{ if lt $j $k }}{{ $orden = $orden | append (index $redondas $j) }}{{ end }}
+  {{ end }}
+{{ end }}
 <div class="albumes">
-  {{ range . }}
+  {{ range $orden }}
     {{ $imgs := .Resources.ByType "image" }}
-    {{/* Portada: una foto llamada portada.jpg (o portada-algo.jpg); si no hay,
+    {{/* Portada: una imagen llamada portada.svg, portada.jpg, portada.png… (o
+         portada-algo.*). Si hay un portada.svg, manda sobre las demás. Si no hay ninguna,
          la primera foto del álbum en orden alfabético. */}}
-    {{ $portada := $imgs.GetMatch "portada*" }}
+    {{ $portada := $imgs.GetMatch "portada*.svg" }}
+    {{ if not $portada }}{{ $portada = $imgs.GetMatch "portada*" }}{{ end }}
     {{ if not $portada }}{{ with $imgs }}{{ $portada = index . 0 }}{{ end }}{{ end }}
     {{/* Solo la foto de portada, sin título visible. El nombre del álbum queda como
          aria-label (lo leen los lectores de pantalla y los buscadores). */}}
-    <a class="album" href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
+    {{/* Opciones de la portada, en el encabezado del álbum (Guía §6, «Álbum anuario»):
+           portada_forma: "circulo"  → redonda y sin marco
+           portada_oculta: true      → invisible hasta pasar el mouse
+           portada_ancho: "8rem"     → tamaño propio (por defecto, el de su lugar en la mesa)
+         Estilos: .album.circulo y .album.oculta en style.css, bloque 14. */}}
+    <a class="album{{ with .Params.portada_forma }} {{ lower . }}{{ end }}{{ if .Params.portada_oculta }} oculta{{ end }}{{ if .Params.portada_ancho }} con-ancho{{ end }}" href="{{ .RelPermalink }}" aria-label="{{ .Title }}"{{ with .Params.portada_ancho }} style="--ancho-propio: {{ . }}"{{ end }}>
       {{ with $portada }}
-        {{/* Copia reducida de hasta 900 px: suficiente para la portada */}}
-        {{ $t := (partial "orientar.html" (dict "img" . "girar" .Params.girar)).Fit "900x900" }}
-        <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy">
+        {{ if eq .MediaType.SubType "svg" }}
+          {{/* SVG (vectorial): se usa tal cual, sin reducir; se ve nítido a cualquier tamaño */}}
+          <img src="{{ .RelPermalink }}" alt="" loading="lazy">
+        {{ else }}
+          {{/* Foto: copia reducida de hasta 900 px, suficiente para la portada */}}
+          {{ $t := (partial "orientar.html" (dict "img" . "girar" .Params.girar)).Fit "900x900" }}
+          <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy">
+        {{ end }}
       {{ end }}
       {{/* Para volver a mostrar el título sobre la portada:
            <span class="album-titulo">{{ .Title }}</span> */}}
