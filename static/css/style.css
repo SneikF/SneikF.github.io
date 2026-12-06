@@ -48,7 +48,7 @@
   --ancho: 40rem;
   --gris-a-color: 6.5s;   /* duración del paso de blanco y negro a color en todo el blog (más alto = más lento) */
   --enderezar: 1.2s;        /* lo que tarda una portada de álbum en enderezarse al pasar el mouse (más alto = más lento) */
-  --cambio-pagina: 10s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
+  --cambio-pagina: 6s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
   /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas,
      estampillas ocultas, microcuentos): lo mismo que cada cosa al abrir una página */
   --aparecer-oculto: calc(var(--cambio-pagina) * 0.5);
