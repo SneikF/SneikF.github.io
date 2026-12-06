@@ -8,6 +8,7 @@
      Secuencias      → fila circular ‹ ›     (fotos/single.html, Guía §6)
      Microcuentos    → hoja regada           (microcuentos/list.html, Guía §4)
      Tablero         → notas ampliadas       (partials/tablero.html, Guía §6)
+     Anuario         → abre el mes actual    (partials/anuario.html, Guía §6)
      Visor           → foto en grande        (partials/visor.html, Guía §6 «El visor»)
    La apariencia de todo esto está en style.css; aquí solo está el comportamiento.
    Las líneas que empiezan con // y los bloques entre barra-asterisco son comentarios.
@@ -68,6 +69,60 @@
     raiz.classList.remove('cambiando-idioma');
     window.addEventListener('load', ir);   /* de nuevo cuando terminan de cargar las fotos */
   })();
+
+  /* ---------- Cambio de página: desvanecer y aparecer poco a poco ----------
+     Al tocar un enlace del blog (las pestañas del menú, tu nombre, una entrada…), el
+     contenido se desvanece y después se abre la página nueva, donde las cosas van
+     apareciendo una tras otra, de arriba abajo. La barra de arriba se queda quieta.
+     Todo se mide con --cambio-pagina (bloque 1 de style.css): con 20s, el desvanecido
+     dura unos 9 s y la aparición unos 20 s.
+       SALIDA   = parte de --cambio-pagina que dura el desvanecido (0.45)
+       ESCALON  = parte que se reparte entre las cosas que aparecen una tras otra (0.5)
+       CADA_UNA = parte que tarda en aparecer cada cosa (0.5)
+       MAX_ESCALONES = después de tantas, las demás aparecen junto con la última */
+  var SALIDA = 0.45, ESCALON = 0.5, CADA_UNA = 0.5, MAX_ESCALONES = 12;
+  function duracionCambio() { return parseFloat(getComputedStyle(raiz).getPropertyValue('--cambio-pagina')) || 0.9; }
+  /* Qué se considera «una cosa» que aparece: se entra en los contenedores y se toman sus
+     partes (párrafos, títulos, fotos, portadas…). No se tocan las cosas que ya son
+     invisibles a propósito (fotos ocultas, microcuentos, portadas ocultas). */
+  var CONTENEDORES = 'article, section, .contenido, .laminas, .albumes, .anuario, .lista, .fila-laminas, .con-fotos-ocultas';
+  function partesDe(el, lista) {
+    Array.prototype.forEach.call(el.children, function (h) {
+      if (/^(SCRIPT|STYLE|TEMPLATE)$/.test(h.tagName) || h.id === 'visor') return;
+      if (h.matches(CONTENEDORES)) partesDe(h, lista);
+      else if (parseFloat(getComputedStyle(h).opacity) > 0.05) lista.push(h);
+    });
+    return lista;
+  }
+  (function aparecer() {
+    var main = document.querySelector('body > main');
+    if (!main) { raiz.classList.remove('llegando'); return; }
+    var d = duracionCambio();
+    var partes = partesDe(main, []);
+    var n = Math.min(partes.length - 1, MAX_ESCALONES) || 1;
+    partes.forEach(function (el, i) {
+      var espera = d * ESCALON * Math.min(i, MAX_ESCALONES) / n;
+      el.style.animation = 'aparecer-pagina ' + (d * CADA_UNA) + 's ease-in-out ' + espera + 's backwards';
+      el.addEventListener('animationend', function fin(e) {
+        if (e.target === el) { el.style.animation = ''; el.removeEventListener('animationend', fin); }
+      });
+    });
+    raiz.classList.remove('llegando');
+  })();
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;                       /* enlaces a otros sitios: normal */
+    if (url.pathname === location.pathname && url.hash) return;      /* saltos dentro de la página */
+    if (/\.(jpe?g|png|svg|pdf|xml)$/i.test(url.pathname)) return;     /* archivos */
+    e.preventDefault();
+    raiz.classList.add('saliendo');
+    setTimeout(function () { location.href = url.href; }, duracionCambio() * SALIDA * 1000);
+  });
+  /* Al volver con «Atrás», la página puede venir de la memoria del navegador: se muestra */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) raiz.classList.remove('saliendo', 'llegando'); });
 
   /* ---------- Menú flotante (aparece al bajar) ----------
      Cuando bajas más que la altura de la barra superior, el body recibe la clase
@@ -244,16 +299,35 @@
     });
   });
 
+  /* ---------- Anuario: solo se abre la ventana del mes actual ----------
+     Busca la casilla cuyo data-mes es el mes de hoy (según el reloj del visitante), le
+     pone la clase «mes-actual» (style.css la pinta a color y la deja correrse), el foco
+     con Tab y el enlace a la foto grande para el visor. Las demás quedan cerradas.
+     Va antes del visor para que este encuentre ese enlace. */
+  var mesHoy = new Date().getMonth() + 1;   /* 1 = enero … 12 = diciembre */
+  document.querySelectorAll('.anuario-casilla[data-mes="' + mesHoy + '"]').forEach(function (casilla) {
+    casilla.classList.add('mes-actual');
+    casilla.tabIndex = 0;
+    var a = casilla.querySelector('.anuario-foto');
+    if (a && a.dataset.grande) { a.href = a.dataset.grande; a.classList.add('ampliable'); }
+  });
+
   /* ---------- Visor de imágenes ----------
      Toda imagen dentro de un enlace con clase «ampliable» abre el visor al hacer clic.
-     El visor muestra la versión grande (el href del enlace). */
+     El visor muestra la versión grande SIN firma (data-limpia del enlace). La firmada (el
+     href) es la que se descarga con el botón y la que se copia o guarda: al hacer clic
+     derecho, al mantener el dedo encima o al arrastrar la foto, el visor la cambia por la
+     firmada, y vuelve a la limpia cuando el mouse sale de la foto. */
   var visor = document.getElementById('visor');
   if (!visor) return;
   var lienzo = visor.querySelector('.visor-lienzo');
   var foto = lienzo.querySelector('.visor-principal');
   var vecinoIzq = lienzo.querySelector('.visor-vecino-izq');
   var vecinoDer = lienzo.querySelector('.visor-vecino-der');
-  var descargar = visor.querySelector('.visor-descargar');   /* «Descargar» de la barra de abajo */
+  var descargar = visor.querySelector('.visor-descargar');   /* «Descargar» de la barra de arriba */
+  var firmada = '', limpia = '';   /* las dos versiones de la foto abierta */
+  var zoom = 100;      /* qué tan acercada está la foto: 100 = entera, 400 = cuatro veces */
+  var anchoBase = 0;   /* ancho de la foto entera en pantalla (al 100 %) */
   var textoVisor = visor.querySelector('.visor-texto');      /* texto de la foto, debajo de ella */
   var grupo = [];   /* imágenes entre las que se navega (toda la página o una secuencia) */
   var enlaces = Array.prototype.slice.call(document.querySelectorAll('a.ampliable'));
@@ -267,8 +341,14 @@
     grupo = sec ? Array.prototype.slice.call(sec.querySelectorAll('a.ampliable')) : enlaces;
     indice = grupo.indexOf(a);
     var img = a.querySelector('img');
-    foto.src = a.href;
-    if (descargar) descargar.href = a.href;   /* descarga la foto abierta (con firma) */
+    /* El paso de gris a color sigue donde iba: el de la foto de la página al abrir el visor,
+       o el de la foto anterior del visor al pasar a otra (ver seguirColor, abajo). */
+    seguirColor(visor.hidden ? img : foto);
+    firmada = a.href;
+    limpia = a.dataset.limpia || a.href;
+    foto.src = limpia;                          /* en el visor, sin firma */
+    if (firmada !== limpia) { var pre = new Image(); pre.src = firmada; }   /* lista para copiar */
+    if (descargar) descargar.href = firmada;    /* descarga la foto abierta (con firma) */
     foto.alt = img ? img.alt : a.textContent.trim();
     /* Si la foto tiene su texto debajo (secuencia de una foto), se muestra también en el visor */
     var pie = a.closest('figure') && a.closest('figure').querySelector('.diapositiva-texto');
@@ -277,7 +357,7 @@
       textoVisor.hidden = !(pie && pie.textContent.trim());
       visor.classList.toggle('con-texto', !textoVisor.hidden);
     }
-    visor.classList.toggle('ampliado', !!conZoom);
+    pararZoom(); ponerZoom(conZoom ? 200 : 100);
     visor.classList.toggle('una-sola', grupo.length < 2);
     /* En una secuencia se ven también la foto anterior y la siguiente, a los lados.
        En la secuencia de una foto (clase «una») solo se ve la foto abierta. */
@@ -302,30 +382,97 @@
   }
   // Cierra el visor y devuelve el foco a donde estaba
   function cerrar() {
+    /* La foto de la página (la última que se vio en el visor) sigue el gris a color
+       desde donde iba en el visor */
+    var origen = grupo[indice] && grupo[indice].querySelector('img');
+    if (origen && foto.getAttribute('src')) seguirColor(foto, origen);
     if (document.fullscreenElement) document.exitFullscreen();
     visor.hidden = true;
-    visor.classList.remove('ampliado');
+    pararZoom(); ponerZoom(100);
     foto.removeAttribute('src');
     visor.classList.remove('modo-secuencia');
     document.body.style.overflow = '';
     if (ultimoFoco) ultimoFoco.focus();
   }
-  // Acerca o aleja. Acercada, la foto mide al menos 160vw (style.css: .visor.ampliado)
-  function alternarZoom(evento) {
-    var ampliar = !visor.classList.contains('ampliado');
-    /* Punto donde se hizo clic, en proporción, para acercar ahí mismo */
-    var px = 0.5, py = 0.5;
-    if (evento && evento.target === foto) {
+  // Acerca o aleja la foto: z va de 100 (la foto entera) a 400 (cuatro veces).
+  // Botones − y + de arriba: de 25 en 25. Rueda del mouse sobre la foto: poco a poco,
+  // hacia donde está el mouse. Un clic en la foto: de 100 a 200 y de vuelta.
+  // Teclas + y −. Acercada, la foto se mueve arrastrándola. (style.css: .visor.ampliado)
+  // px, py = punto de la foto (0 a 1) que debe quedar en cx, cy (punto de la pantalla).
+  var PASO = 25, MAXIMO = 400;
+  function ponerZoom(z, px, py, cx, cy) {
+    z = Math.max(100, Math.min(MAXIMO, z));
+    if (cx === undefined) { cx = lienzo.clientWidth / 2; cy = lienzo.clientHeight / 2; }
+    if (px === undefined) {   /* por defecto, lo que está en el centro de la pantalla */
       var r = foto.getBoundingClientRect();
-      px = (evento.clientX - r.left) / r.width;
-      py = (evento.clientY - r.top) / r.height;
+      px = r.width ? (cx - r.left) / r.width : 0.5;
+      py = r.height ? (cy - r.top) / r.height : 0.5;
     }
-    visor.classList.toggle('ampliado', ampliar);
-    if (ampliar) {
-      lienzo.scrollLeft = foto.offsetWidth * px - lienzo.clientWidth / 2;
-      lienzo.scrollTop = foto.offsetHeight * py - lienzo.clientHeight / 2;
-    }
+    zoom = z;
+    if (z <= 100) { visor.classList.remove('ampliado'); foto.style.width = ''; return; }
+    if (!visor.classList.contains('ampliado')) anchoBase = foto.getBoundingClientRect().width;
+    visor.classList.add('ampliado');
+    foto.style.width = (anchoBase * z / 100) + 'px';
+    lienzo.scrollLeft = foto.offsetLeft + foto.offsetWidth * px - cx;
+    lienzo.scrollTop = foto.offsetTop + foto.offsetHeight * py - cy;
   }
+  // Zoom suave: en vez de saltar, la foto crece o se achica poco a poco hasta el valor
+  // pedido (cada cuadro recorre SUAVIDAD de lo que falta: más bajo = más lento y suave).
+  var SUAVIDAD = 0.16, animacion = null, destino = null;
+  function zoomSuave(z, px, py, cx, cy) {
+    z = Math.max(100, Math.min(MAXIMO, z));
+    if (cx === undefined) { cx = lienzo.clientWidth / 2; cy = lienzo.clientHeight / 2; }
+    if (px === undefined) {
+      var r = foto.getBoundingClientRect();
+      px = r.width ? (cx - r.left) / r.width : 0.5;
+      py = r.height ? (cy - r.top) / r.height : 0.5;
+    }
+    destino = { z: z, px: px, py: py, cx: cx, cy: cy };
+    if (!animacion) animacion = requestAnimationFrame(pasoZoom);
+  }
+  function pasoZoom() {
+    var d = destino;
+    var z = zoom + (d.z - zoom) * SUAVIDAD;
+    if (Math.abs(d.z - z) < 0.4) z = d.z;
+    ponerZoom(z, d.px, d.py, d.cx, d.cy);
+    animacion = z !== d.z ? requestAnimationFrame(pasoZoom) : null;
+  }
+  function pararZoom() { if (animacion) cancelAnimationFrame(animacion); animacion = null; destino = null; }
+  function alternarZoom(evento) {
+    var actual = destino ? destino.z : zoom;
+    if (actual > 100) { zoomSuave(100); return; }
+    var r = foto.getBoundingClientRect();
+    if (evento && evento.target === foto) zoomSuave(200, (evento.clientX - r.left) / r.width, (evento.clientY - r.top) / r.height, evento.clientX, evento.clientY);
+    else zoomSuave(200);
+  }
+  // Rueda del mouse (o dos dedos en el panel táctil): acerca o aleja de forma continua,
+  // hacia el punto donde está el mouse. 0.0018 = sensibilidad (más alto = más rápido).
+  lienzo.addEventListener('wheel', function (e) {
+    if (visor.hidden) return;
+    e.preventDefault();
+    var r = foto.getBoundingClientRect();
+    var actual = destino ? destino.z : zoom;
+    var factor = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018));
+    zoomSuave(actual * factor, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.clientX, e.clientY);
+  }, { passive: false });
+  // Arrastrar la foto acercada para moverla (un arrastre no cuenta como clic)
+  var arrastre = null;
+  foto.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || zoom <= 100) return;
+    e.preventDefault();
+    arrastre = { x: e.clientX, y: e.clientY, sl: lienzo.scrollLeft, st: lienzo.scrollTop, movio: false };
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!arrastre) return;
+    var dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movio = true;
+    lienzo.scrollLeft = arrastre.sl - dx; lienzo.scrollTop = arrastre.st - dy;
+  });
+  document.addEventListener('mouseup', function () {
+    if (arrastre && arrastre.movio) { foto.dataset.arrastrada = '1'; setTimeout(function () { delete foto.dataset.arrastrada; }, 0); }
+    arrastre = null;
+  });
+
   // Entra o sale de pantalla completa (tecla f)
   function pantallaCompleta() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -336,6 +483,51 @@
     if (grupo.length < 2) return;
     abrir(grupo[(indice + paso + grupo.length) % grupo.length], false);   /* da la vuelta */
   }
+
+  // Gris a color sin saltos: la foto del visor empieza con el mismo gris que tenía la foto
+  // de donde viene (a medio camino si el cambio iba en curso) y sigue desde ahí, al mismo
+  // ritmo (--gris-a-color, bloque 1 de style.css): hacia el color si el mouse está encima,
+  // hacia el gris si no. Ni se reinicia ni salta de una vez al color.
+  // destino = la foto que sigue el cambio (por defecto, la del visor); desde = de dónde se
+  // toma el punto de partida. Sirve también al cerrar: la foto de la página sigue desde
+  // el gris que tenía la del visor.
+  function seguirColor(desde, destino) {
+    var el = destino || foto;
+    var f = desde ? getComputedStyle(desde).filter : '';
+    var m = /grayscale\(([\d.]+)\)/.exec(f);
+    var gris = f === 'none' || !f ? 0 : (m ? parseFloat(m[1]) : 1);
+    var dur = parseFloat(getComputedStyle(raiz).getPropertyValue('--gris-a-color')) || 1;
+    el.style.transition = 'none';
+    el.style.filter = 'grayscale(' + gris + ') contrast(' + (1 + 0.05 * gris) + ')';
+    void el.offsetWidth;   /* el navegador toma ese punto de partida */
+    if (!el.dataset.sigueColor) {   /* pasada la primera vez, vuelve al ritmo normal de style.css */
+      el.dataset.sigueColor = '1';
+      el.addEventListener('transitionend', function (e) { if (e.propertyName === 'filter') el.style.transition = ''; });
+      el.addEventListener('mouseenter', function () { if (el.style.transition) el.style.transition = ''; });
+    }
+    requestAnimationFrame(function () {
+      var haciaColor = el.matches(':hover');
+      var falta = haciaColor ? gris : 1 - gris;   /* lo que le queda por recorrer */
+      el.style.transition = 'filter ' + Math.max(0.05, falta * dur) + 's linear';
+      el.style.filter = '';                       /* la regla de style.css decide el destino */
+    });
+  }
+
+  // Copiar o guardar la foto: se cambia por la versión firmada antes de que aparezca el
+  // menú del clic derecho (o al mantener el dedo encima en el celular) y al arrastrarla.
+  function ponerFirmada() { if (firmada && foto.getAttribute('src') !== firmada) foto.src = firmada; }
+  function ponerLimpia() { if (limpia && foto.getAttribute('src') !== limpia) foto.src = limpia; }
+  foto.addEventListener('mousedown', function (e) { if (e.button === 2) ponerFirmada(); });
+  foto.addEventListener('contextmenu', ponerFirmada);
+  foto.addEventListener('touchstart', function () { setTimeout(ponerFirmada, 350); }, { passive: true });
+  foto.addEventListener('dragstart', function (e) {
+    ponerFirmada();
+    if (e.dataTransfer && firmada) {
+      e.dataTransfer.setData('text/uri-list', new URL(firmada, location.href).href);
+      e.dataTransfer.setData('DownloadURL', 'image/jpeg:' + firmada.split('/').pop() + ':' + new URL(firmada, location.href).href);
+    }
+  });
+  foto.addEventListener('mouseleave', ponerLimpia);
 
   enlaces.forEach(function (a, i) {
     a.addEventListener('click', function (e) { e.preventDefault(); abrir(a, false); });
@@ -348,12 +540,13 @@
     if (boton) {
       var accion = boton.dataset.accion;
       if (accion === 'cerrar') cerrar();
-      else if (accion === 'zoom') alternarZoom();
+      else if (accion === 'acercar') zoomSuave((destino ? destino.z : zoom) + PASO);
+      else if (accion === 'alejar') zoomSuave((destino ? destino.z : zoom) - PASO);
       else if (accion === 'pantalla') pantallaCompleta();
       else if (accion === 'anterior') mover(-1);
       else if (accion === 'siguiente') mover(1);
     } else if (e.target === foto) {
-      alternarZoom(e);
+      if (!foto.dataset.arrastrada) alternarZoom(e);
     } else if (e.target.classList.contains('visor-vecino')) {
       mover(Number(e.target.dataset.paso));   /* clic en una foto de los lados */
     } else if (e.target === lienzo) {
@@ -368,7 +561,8 @@
     if (e.key === 'Escape' && !document.fullscreenElement) cerrar();
     else if (e.key === 'ArrowRight') mover(1);
     else if (e.key === 'ArrowLeft') mover(-1);
-    else if (e.key === '+' || e.key === '=' || e.key === '-') alternarZoom();
+    else if (e.key === '+' || e.key === '=') zoomSuave((destino ? destino.z : zoom) + PASO);
+    else if (e.key === '-') zoomSuave((destino ? destino.z : zoom) - PASO);
     else if (e.key === 'f') pantallaCompleta();
   });
 })();

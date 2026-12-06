@@ -5,6 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+  /* Cambio de página: el contenido empieza escondido y sitio.js lo hace aparecer poco a
+     poco (Guía §9). Si algo falla, aparece solo a los 3 segundos. */
+  document.documentElement.classList.add('llegando');
+  setTimeout(function () { document.documentElement.classList.remove('llegando'); }, 3000);
   /* Aplica el tema guardado antes de pintar, para que no parpadee */
   try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
   /* Al llegar desde el botón ES/EN: la página se oculta un instante hasta que sitio.js la pone

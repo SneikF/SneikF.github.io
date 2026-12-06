@@ -4,69 +4,74 @@ date: 2026-11-30
 # DRAFT: visible with  hugo server -D  but NOT published.
 draft: true
 anuario: true
+# Cover with the months in English.
+portada: "portada-en.svg"
+# The wheel also replaces the title on the album page.
+titulo_imagen: "portada-en.svg"
 portada_forma: "circulo"
 portada_oculta: true
 portada_ancho: "5rem"
-# Same blocks and same order as index.md, with the names in English.
+# Same blocks and same order as index.md (January to December), with the names in English.
+# The images (ventana-01.jpg …) are shared between both languages.
 resources:
   - src: "foto-01.jpg"
-    title: "Rat"
+    title: "January"
     params:
-      criatura: "criatura-01.jpg"
-      simbolo: "鼠"
+      criatura: "ventana-01.jpg"
+      simbolo: "Jan"
   - src: "foto-02.jpg"
-    title: "Ox"
+    title: "February"
     params:
-      criatura: "criatura-02.jpg"
-      simbolo: "牛"
+      criatura: "ventana-02.jpg"
+      simbolo: "Feb"
   - src: "foto-03.jpg"
-    title: "Tiger"
+    title: "March"
     params:
-      criatura: "criatura-03.jpg"
-      simbolo: "虎"
+      criatura: "ventana-03.jpg"
+      simbolo: "Mar"
   - src: "foto-04.jpg"
-    title: "Rabbit"
+    title: "April"
     params:
-      criatura: "criatura-04.jpg"
-      simbolo: "兔"
+      criatura: "ventana-04.jpg"
+      simbolo: "Apr"
   - src: "foto-05.jpg"
-    title: "Dragon"
+    title: "May"
     params:
-      criatura: "criatura-05.jpg"
-      simbolo: "龍"
+      criatura: "ventana-05.jpg"
+      simbolo: "May"
   - src: "foto-06.jpg"
-    title: "Snake"
+    title: "June"
     params:
-      criatura: "criatura-06.jpg"
-      simbolo: "蛇"
+      criatura: "ventana-06.jpg"
+      simbolo: "Jun"
   - src: "foto-07.jpg"
-    title: "Horse"
+    title: "July"
     params:
-      criatura: "criatura-07.jpg"
-      simbolo: "馬"
+      criatura: "ventana-07.jpg"
+      simbolo: "Jul"
   - src: "foto-08.jpg"
-    title: "Goat"
+    title: "August"
     params:
-      criatura: "criatura-08.jpg"
-      simbolo: "羊"
+      criatura: "ventana-08.jpg"
+      simbolo: "Aug"
   - src: "foto-09.jpg"
-    title: "Monkey"
+    title: "September"
     params:
-      criatura: "criatura-09.jpg"
-      simbolo: "猴"
+      criatura: "ventana-09.jpg"
+      simbolo: "Sep"
   - src: "foto-10.jpg"
-    title: "Rooster"
+    title: "October"
     params:
-      criatura: "criatura-10.jpg"
-      simbolo: "雞"
+      criatura: "ventana-10.jpg"
+      simbolo: "Oct"
   - src: "foto-11.jpg"
-    title: "Dog"
+    title: "November"
     params:
-      criatura: "criatura-11.jpg"
-      simbolo: "狗"
+      criatura: "ventana-11.jpg"
+      simbolo: "Nov"
   - src: "foto-12.jpg"
-    title: "Pig"
+    title: "December"
     params:
-      criatura: "criatura-12.jpg"
-      simbolo: "豬"
+      criatura: "ventana-12.jpg"
+      simbolo: "Dec"
 ---

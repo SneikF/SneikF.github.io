@@ -3,9 +3,19 @@
      Cada botón lleva data-accion="…", que sitio.js lee para saber qué hacer.
      Teclado: Esc cierra, ← → cambian de foto, + − acercan, f pantalla completa. */}}
 <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="{{ i18n "visor" }}" hidden>
-  {{/* Barra de la esquina superior derecha: acercar, pantalla completa y cerrar */}}
+  {{/* Barra de la esquina superior derecha: descargar, alejar, acercar, pantalla completa y cerrar.
+       «Descargar» baja la foto abierta CON tu firma (sitio.js le pone la dirección); en el
+       visor se ve sin firma. */}}
   <div class="visor-barra">
-    <button type="button" data-accion="zoom" aria-label="{{ i18n "zoom" }}" title="{{ i18n "zoom" }}">
+    <a class="visor-descargar" href="#" download aria-label="{{ i18n "descargar" }}" title="{{ i18n "descargar" }}">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 15v5h16v-5"/></svg>
+    </a>
+    {{/* Alejar y acercar (de 25 % en 25 %, entre 100 % y 400 %). También con la rueda del
+         mouse sobre la foto; acercada, se mueve arrastrándola. */}}
+    <button type="button" data-accion="alejar" aria-label="{{ i18n "alejar" }}" title="{{ i18n "alejar" }}">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>
+    </button>
+    <button type="button" data-accion="acercar" aria-label="{{ i18n "zoom" }}" title="{{ i18n "zoom" }}">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
     </button>
     <button type="button" data-accion="pantalla" aria-label="{{ i18n "pantallaCompleta" }}" title="{{ i18n "pantallaCompleta" }}">
@@ -24,18 +34,9 @@
   </button>
   {{/* El lienzo: la foto principal al centro. En las secuencias también se ven las
        vecinas a los lados (clase «modo-secuencia», regla .visor-vecino en style.css). */}}
-  {{/* Barra de abajo: «Descargar» (sitio.js le pone la dirección de la foto abierta, que
-       lleva tu firma) y el crédito con la licencia. Solo se ve con el visor abierto. */}}
   {{/* Texto de la foto ampliada (número y descripción de una secuencia de una foto):
        sitio.js lo copia aquí al abrir o cambiar de foto. */}}
   <div class="visor-texto" hidden></div>
-  <div class="visor-pie">
-    <a class="visor-descargar" href="#" download>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 15v5h16v-5"/></svg>{{ i18n "descargar" }}
-    </a>
-    {{/* Sin crédito en la barra: credito: false en el encabezado del álbum */}}
-    {{ if ne .Params.credito false }}<span class="visor-credito">© {{ site.Params.autor }} · <a href="{{ site.Params.licenciaURL }}" rel="license">{{ site.Params.licencia }}</a></span>{{ end }}
-  </div>
   <div class="visor-lienzo">
     <img class="visor-vecino visor-vecino-izq" alt="" data-paso="-1">
     <img class="visor-principal" alt="">

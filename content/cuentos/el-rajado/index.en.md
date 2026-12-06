@@ -27,7 +27,7 @@ draft: true
 
 "I'm telling you, Lorenzo, the guy's got money, he just doesn't know how to dress, and being ugly doesn't help either."
 
-Helena starts working at the fat man's butcher shop convinced that the best way out of being poor is to kidnap someone, demand a ransom, rob a bank, or follow a rich man home and clean him out down to the trash can; working gets you nowhere.
+Helena starts working at the fat man's butcher shop convinced that the best way out of being poor is to kidnap someone, demand a ransom, rob a bank, or follow a rich man home and clean out everything, down to the trash can; working gets you nowhere.
 
 
 2
@@ -101,7 +101,7 @@ That night she talks to Lorenzo:
 
 4
 
-Another job and another, going out on Saturday night and staying off the booze to keep an eye out for the guy with the most money or the woman catching a cab home, dancing, having fun and sizing people up. Shouting, threatening, pulling out the gun and aiming, hitting and running off. Laughing after the scare, walking past the police as if nothing had happened, feeling the thrill make their blood boil, feeling Lorenzo at her back, hidden under the trees, smothering each other in kisses and devouring each other.
+Another job and another, going out on Saturday night and staying off the booze to keep an eye out for the guy with the most money or the one catching a cab home, dancing, having fun and sizing people up. Shouting, threatening, pulling out the gun and aiming, hitting and running off. Laughing after the scare, walking past the police as if nothing had happened, feeling the thrill make their blood boil, feeling Lorenzo at her back, hidden under the trees, smothering each other in kisses and devouring each other.
 
 5
 
@@ -113,7 +113,7 @@ Another job and another, going out on Saturday night and staying off the booze t
 
 "Well, I just got it, it only needs a little fixing up, some more furniture."
 
-Lorenzo is two cars back, riding in the space a third car would take, and in his little top case he carries the other helmet, stuffed with newspaper so the gun doesn't move.
+Lorenzo is two cars back, and in his little top case he carries the other helmet, stuffed with newspaper so the gun doesn't move.
 
 "We don't need to get all the way to the farm, Helenita, we can stop around here, we'll park just off the highway, where nobody goes by." Don Rubén isn't wearing a cap, and Helena notices the drops of sweat running down his bald head.
 
@@ -149,7 +149,7 @@ Helena takes his hand and the first thing she notices is a small black iron box,
 
 "Lorenzooo!"
 
-A door slams and with one shove don Rubén pushes Helena out of the room and instantly locks himself in. What's going on, Helena? Come out of there, you son-of-a-bitch pig, we won't do anything to you if you cooperate, come out, you motherfucking old man. Lowlife whore, I knew something was up, oh I'm gonna kill you, come out of there, it'll be worse, come out or we'll drag you out. Lorenzo's and Helena's kicks pound on the door; go round the back, make sure he doesn't get out the window, and from outside there's a high window, one you can't even lean out of. No, Lorenzo, he can't get out this way! Get out of my house! Fine, he's not coming out: and it's as if the sound of the bullet were trying to open the door, and another bullet on the lock and another sound and another bullet, the door opens and sways, Lorenzo on one side and Helena on the other and inside don Rubén on his knees, with a machete in his hand that he barely managed to pull out from under the mattress, choking red with rage and the little iron box open, and waving the machete as if shooing away flies. He collapses onto his side, letting a white drool out of his swollen throat. This pig's going to die, Lorenzo, and there's nothing in the box; and him aiming at the bald head: look, he stopped moving, do you think he's dead? He couldn't take the scare and maybe his heart stopped.
+A door slams and with one shove don Rubén pushes Helena out of the room and instantly locks himself in. What's going on, Helena? Come out of there, you son-of-a-bitch pig, we won't do anything to you if you cooperate, come out, you motherfucking old man. Lowlife whore, I knew something was up, oh I'm gonna kill you, come out of there, it'll be worse, come out or we'll drag you out. Lorenzo's and Helena's kicks pound on the door; go round the back, make sure he doesn't get out the window, and from outside there's a small, high window, one you can't even lean out of. No, Lorenzo, he can't get out this way! Get out of my house! Fine, he's not coming out: and it's as if the sound of the bullet were trying to open the door, and another bullet on the lock and another sound and another bullet, the door opens and sways, Lorenzo on one side, Helena on the other. Inside, don Rubén on his knees, with a machete in his hand that he barely managed to pull out from under the mattress, choking red with rage and the little iron box open, and waving the machete as if shooing away flies. He collapses onto his side, letting a white drool out of his swollen throat. This pig's going to die, Lorenzo, and there's nothing in the box; and him aiming at the bald head: look, he stopped moving, do you think he's dead?, he couldn't take the scare, maybe his heart stopped.
 
 "What do we do with this empty box? There's no money, Lorenzo... maybe he swallowed it."
 
@@ -165,4 +165,4 @@ A door slams and with one shove don Rubén pushes Helena out of the room and ins
 
 "Then what did he swallow? Maybe he swallowed one of these stones like the one he gave me." They looked at each other and right away they agreed.
 
-First they stuck their hands in his mouth, but nothing came out. Then they hung him out of the high, open window, upside down, to see if he'd spit something up, and nothing again, just a white drool. Then Helena grabbed her hair and held back the retching; they took off his shirt and with the same machete they opened his skin: Helena remembering the cuts at the butcher shop and Lorenzo as pale as the guts that kept coming out, but nothing. The whole house turned upside down, all the guts out and a thick, rusty air. Don Rubén split open like a carcass and the box open, and in the guts there was nothing.
+First they stuck their hands down his throat, but nothing came out. Then they turned him face down and shook him to see if he'd spit something up, and nothing again, just a white drool. Then Helena grabbed her hair and held back the retching; they took off his shirt and with the same machete they opened his skin: Helena remembering the cuts at the butcher shop and Lorenzo as pale as the guts that kept coming out, but nothing. The whole house turned upside down, all the guts out and a thick, rusty air. Don Rubén split open like a carcass, and in the guts there was nothing.

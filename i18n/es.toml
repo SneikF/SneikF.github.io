@@ -43,7 +43,10 @@ other = "Menú"
 other = "Visor de imágenes"
 
 [zoom]
-other = "Acercar o alejar"
+other = "Acercar"
+
+[alejar]
+other = "Alejar"
 
 [pantallaCompleta]
 other = "Pantalla completa"

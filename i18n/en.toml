@@ -43,7 +43,10 @@ other = "Menu"
 other = "Image viewer"
 
 [zoom]
-other = "Zoom in or out"
+other = "Zoom in"
+
+[alejar]
+other = "Zoom out"
 
 [pantallaCompleta]
 other = "Full screen"

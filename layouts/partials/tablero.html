@@ -113,8 +113,9 @@
         <div class="estampilla"><div class="estampilla-papel">
           {{ if $ampliar }}
             {{ $grande := $o.Fit "3000x3000" }}
+            {{ $limpia := $grande }}
             {{ if and $firmar (ne $mp.firma false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
-            <a class="marco ampliable" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $m.title }}" loading="lazy"></a>
+            <a class="marco ampliable" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $m.title }}" loading="lazy"></a>
           {{ else }}
             <span class="marco" tabindex="0"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $m.title }}" loading="lazy"></span>
           {{ end }}

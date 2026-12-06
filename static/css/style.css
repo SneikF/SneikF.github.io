@@ -46,6 +46,12 @@
   --letra: "Kalam", "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;   /* trazo fino */
   --letra-titulos: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --ancho: 40rem;
+  --gris-a-color: 6.5s;   /* duración del paso de blanco y negro a color en todo el blog (más alto = más lento) */
+  --enderezar: 1.2s;        /* lo que tarda una portada de álbum en enderezarse al pasar el mouse (más alto = más lento) */
+  --cambio-pagina: 10s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
+  /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas,
+     estampillas ocultas, microcuentos): lo mismo que cada cosa al abrir una página */
+  --aparecer-oculto: calc(var(--cambio-pagina) * 0.5);
   color-scheme: light;
 }
 /* ---------- 2. Modo oscuro: grafito claro sobre papel oscuro ----------
@@ -72,6 +78,14 @@
 }
 
 /* ---------- 3. Base ---------- */
+/* Paso de una página a otra (sitio.js, «Cambio de página»): al tocar un enlace del blog,
+   lo de la página se desvanece despacio; en la página nueva, las cosas van apareciendo
+   una tras otra, de arriba abajo. Todo dura --cambio-pagina (bloque 1).
+   html.llegando  = la página acaba de abrirse y aún no empieza a aparecer
+   html.saliendo  = se tocó un enlace y la página se está desvaneciendo */
+@keyframes aparecer-pagina { from { opacity: 0; } to { opacity: 1; } }
+html.llegando body > main { opacity: 0; }
+html.saliendo body > main { opacity: 0; transition: opacity calc(var(--cambio-pagina) * 0.45) ease-in-out; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -115,7 +129,7 @@ a:hover { text-decoration-color: var(--grafito-fuerte); }
 
 p, ul, ol, blockquote, pre, table, figure, details { margin: 0 0 1.3rem; }
 /* Las imágenes van en grises y recuperan el color al pasar el mouse */
-img { max-width: 100%; height: auto; filter: grayscale(1) contrast(1.05); transition: filter 0.4s ease; }
+img { max-width: 100%; height: auto; filter: grayscale(1) contrast(1.05); transition: filter var(--gris-a-color) ease; }
 img:hover, a:hover > img, a:focus-visible > img { filter: none; }
 
 /* Títulos: letra de títulos (Caveat) con el filtro de lápiz (definido en baseof.html) */
@@ -301,7 +315,7 @@ header.entrada.con-imagen {
   top: calc(var(--pos, 0) * 100%);
   transform: translateY(calc(var(--pos, 0) * -100%)) rotate(var(--giro-oculta, 0deg));
   opacity: 0;
-  transition: opacity 0.5s ease, filter 0.5s ease;
+  transition: opacity var(--aparecer-oculto) ease-in-out, filter var(--gris-a-color) ease;
 }
 .foto-oculta:hover, .foto-oculta:focus { opacity: 1; filter: none; z-index: 2; }
 .foto-oculta.izquierda { width: 16rem; aspect-ratio: 4 / 5; right: calc(100% + var(--distancia, 2rem)); }   /* a la izquierda del texto */
@@ -348,6 +362,19 @@ h2.anio { font-size: 1.7rem; color: var(--tenue); }
 /* ---------- 10. Entradas (layouts/_default/single.html) ---------- */
 header.entrada { margin-bottom: 2rem; }
 header.entrada h1 { margin-bottom: 0.3rem; }
+/* Imagen en lugar del título (titulo_imagen: "…" en un álbum, Guía §6): sin el filtro de
+   lápiz, en grises hasta pasar el mouse, como todas las imágenes.
+     width = tamaño de la imagen del título */
+h1.titulo-imagen { filter: none; line-height: 0; pointer-events: none; }
+h1.titulo-imagen svg, h1.titulo-imagen img { pointer-events: auto; }
+h1.titulo-imagen svg, h1.titulo-imagen img {
+  display: inline-block; width: clamp(9rem, 30vw, 13rem); height: auto;
+  filter: grayscale(1) contrast(1.05); transition: filter var(--gris-a-color) ease;
+}
+/* El color vuelve solo con el mouse sobre la imagen (no sobre toda la línea del título);
+   si la portada es redonda, solo dentro del círculo */
+h1.titulo-imagen svg:hover, h1.titulo-imagen img:hover { filter: none; }
+h1.titulo-imagen.circulo svg, h1.titulo-imagen.circulo img { clip-path: circle(50%); }
 .meta { margin: 0; font-size: 1.1rem; }
 /* Nota debajo del título (nota: "…" en el encabezado): alineada con el título, no centrada */
 .nota-titulo { margin: 0.7rem 0 0; max-width: 42rem; color: var(--tenue); font-style: italic; font-size: 1.1rem; line-height: 1.5; }
@@ -548,7 +575,7 @@ figure.secuencia-bloque { margin: 0; }
    Plantilla: partials/albumes.html (Guía §6, §9). */
 .albumes {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-  gap: 2.5rem 3rem; padding: 2rem 0 3rem;
+  gap: 2.6rem 1.8rem; padding: 3rem 0 4rem;
 }
 /* En la página de Fotos ocupan más ancho que la columna de texto */
 .fotos .albumes, .inicio .albumes { width: min(94vw, 68rem); margin-left: 50%; transform: translateX(-50%); }
@@ -558,19 +585,25 @@ figure.secuencia-bloque { margin: 0; }
   padding: 0.55rem;
   background: #fbfbf9;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
-  transform: rotate(var(--giro, 0deg)) translateY(var(--desfase, 0));
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  transform: rotate(var(--giro, 0deg)) translate(var(--corrimiento, 0), var(--desfase, 0));
+  /* se endereza en --enderezar (bloque 1), un poco antes de terminar de pasar a color */
+  transition: transform var(--enderezar) ease, box-shadow var(--enderezar) ease;
   text-decoration: none;
 }
+/* Que se monten un poco unas sobre otras: margen negativo (más negativo = más encima).
+   La que tiene el mouse encima se endereza pero no pasa al frente: las que la tapan la
+   siguen tapando. Para que pase al frente, agrega  z-index: 5;  en .album:hover. */
+.album:not(.circulo) { margin: -0.9rem -1.3rem; }
 .album img { display: block; width: 100%; height: auto; }
 .album:hover, .album:focus-visible {
-  transform: rotate(0deg) translateY(var(--desfase, 0)) scale(1.04);
+  transform: rotate(0deg) translate(var(--corrimiento, 0), var(--desfase, 0)) scale(1.04);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.2);
-  z-index: 2;
+  /* sin z-index: al pasar el mouse se endereza pero sigue debajo de las que la tapan */
 }
-/* Tamaños, giros y desfases distintos para que no queden en fila.
+/* Tamaños distintos para que no queden en fila.
    7n+1 = álbumes 1, 8, 15…; 7n+2 = 2, 9, 16…  Se repite cada 7 álbumes.
-   --ancho-foto = ancho · --giro = inclinación (0deg = recta) · --desfase = sube (−) o baja (+) */
+   --ancho-foto = ancho. El giro, el desfase y el corrimiento de cada portada los pone
+   partials/albumes.html (de −11° a 11°); los de aquí solo valen si la plantilla no los pone. */
 .album:nth-child(7n+1) { --ancho-foto: 17rem; --giro: -5deg;   --desfase: 1.2rem; }
 .album:nth-child(7n+2) { --ancho-foto: 13rem; --giro: 6deg;    --desfase: -1.6rem; }
 .album:nth-child(7n+3) { --ancho-foto: 20rem; --giro: -2.5deg; --desfase: 2.2rem; }
@@ -582,12 +615,13 @@ figure.secuencia-bloque { margin: 0; }
    sin el marco blanco; la foto se recorta en círculo. La portada debe ser cuadrada,
    con el círculo ocupando toda la imagen. */
 .album.circulo { margin: 0 2.5rem; padding: 0; background: none; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22); }
-.album.circulo img { border-radius: 50%; }
+.album.circulo img, .album.circulo svg { border-radius: 50%; }
+.album svg.portada-svg { display: block; width: 100%; height: auto; }
 .album.circulo .album-titulo { inset: 0; border-radius: 50%; }
 /* Tamaño propio (portada_ancho: en el encabezado del álbum): manda también en el celular */
 .album.con-ancho { --ancho-foto: var(--ancho-propio) !important; }
 /* Portada invisible hasta pasar el mouse (portada_oculta: true); con el teclado, al llegar con Tab */
-.album.oculta { opacity: 0; transition: opacity 0.5s ease, transform 0.35s ease, box-shadow 0.35s ease; }
+.album.oculta { opacity: 0; transition: opacity var(--aparecer-oculto) ease-in-out, transform var(--enderezar) ease, box-shadow var(--enderezar) ease; }
 .album.oculta:hover, .album.oculta:focus-visible { opacity: 1; }
 /* Título centrado sobre la portada */
 .album-titulo {
@@ -619,20 +653,27 @@ figure.secuencia-bloque { margin: 0; }
 }
 .visor.modo-secuencia .visor-vecino:hover { opacity: 0.9; }
 .visor.modo-secuencia.ampliado .visor-vecino { display: none; }
-.visor.modo-secuencia.ampliado .visor-lienzo { display: block; padding: 0; }
+.visor.modo-secuencia.ampliado .visor-lienzo { display: flex; padding: 0; }
 @media (max-width: 48rem) {
   .visor.modo-secuencia .visor-lienzo { padding: 0 3.6rem; }
   .visor.modo-secuencia .visor-vecino { display: none; }
   .visor.modo-secuencia .visor-principal { max-width: 94vw; }
 }
-.visor.ampliado .visor-lienzo { display: block; overflow: auto; }
-.visor.ampliado .visor-lienzo .visor-principal { max-width: none; max-height: none; min-width: 160vw; cursor: zoom-out; }
-.visor-barra { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; display: flex; background: rgba(60, 60, 60, 0.85); border-radius: 4px; }
+/* Acercada: la foto queda centrada mientras sea más pequeña que la pantalla (margin: auto
+   en un contenedor flex) y se puede recorrer cuando es más grande: así el zoom es continuo */
+.visor.ampliado .visor-lienzo { display: flex; overflow: auto; }
+/* Acercada: el ancho lo pone sitio.js según la barrita (de 100 % a 400 %) */
+.visor.ampliado .visor-lienzo .visor-principal { max-width: none; max-height: none; height: auto; margin: auto; flex: none; cursor: grab; }
+.visor.ampliado .visor-lienzo .visor-principal:active { cursor: grabbing; }   /* acercada: se arrastra */
+.visor-barra { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; display: flex; }   /* sin recuadro: solo los íconos */
 .visor-barra button {
   width: 3.4rem; height: 3.4rem; display: grid; place-items: center;
   background: none; border: 0; color: #eee; cursor: pointer;
 }
-.visor-barra button:hover { background: rgba(255, 255, 255, 0.12); }
+.visor-barra button, .visor-barra a { opacity: 0.6; transition: opacity 0.3s; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+.visor-barra button:hover, .visor-barra a:hover { opacity: 1; }
+/* «Descargar»: un ícono más en la barra de arriba, igual a los botones */
+.visor-barra .visor-descargar { width: 3.4rem; height: 3.4rem; display: grid; place-items: center; color: #eee; }
 /* Texto de la foto ampliada (número y descripción), entre la foto y la barra de abajo.
    Con texto, la foto se achica un poco para dejarle lugar. */
 .visor-texto {
@@ -653,25 +694,17 @@ figure.secuencia-bloque { margin: 0; }
 .visor.con-texto .visor-lienzo { padding-bottom: 7rem; }
 .visor.con-texto.modo-secuencia .visor-lienzo { padding-bottom: 7rem; }
 .visor.ampliado .visor-texto { display: none; }
-/* Barra de abajo del visor: «Descargar» y el crédito (partials/visor.html) */
-.visor-pie {
-  position: absolute; bottom: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 1;
-  display: flex; align-items: center; gap: 1.4rem; white-space: nowrap;
-  padding: 0.35rem 1rem; border-radius: 4px;
-  background: rgba(40, 40, 40, 0.85); color: #ddd; font-size: 1.05rem;
-}
-.visor-pie a { color: #eee; text-decoration-color: #888; }
-.visor-pie a:hover { color: #fff; }
-.visor-descargar { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; }
+/* «Descargar»: ícono en la barra de arriba (partials/visor.html) */
+.visor-descargar { text-decoration: none; }
 .visor-descargar svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.visor-credito { font-size: 0.9rem; color: #bbb; }
 /* Flechas para pasar de foto */
 .visor-flecha {
   position: absolute; top: 50%; z-index: 1; transform: translateY(-50%);
   width: 3.6rem; height: 5.5rem; display: grid; place-items: center;
-  background: rgba(60, 60, 60, 0.7); border: 0; color: #eee; cursor: pointer;
+  background: none; border: 0; color: #eee; cursor: pointer; opacity: 0.55; transition: opacity 0.3s;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
-.visor-flecha:hover { background: rgba(90, 90, 90, 0.9); }
+.visor-flecha:hover { opacity: 1; }   /* sin recuadro: solo la flecha, más clara al pasar el mouse */
 .visor-flecha svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .visor-anterior { left: 0.6rem; border-radius: 4px; }
 .visor-siguiente { right: 0.6rem; border-radius: 4px; }
@@ -717,7 +750,7 @@ h1 .titulo-lateral:hover { color: var(--grafito-fuerte); }
 }
 .microcuento {
   opacity: 0;                         /* invisible hasta pasar el mouse */
-  transition: opacity 0.6s ease;
+  transition: opacity var(--aparecer-oculto) ease-in-out;
   padding: 0.6rem 0.8rem; outline: none;
   font-size: 1.12rem; line-height: 1.55;
 }
@@ -834,16 +867,20 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
 }
 
 /* ---------- 23. Anuario (layouts/partials/anuario.html, Guía §6 «Álbum anuario») ----------
-   Cuadrícula de criaturas, 6 por fila. Cada casilla es una ventana: la criatura está
-   encima de la foto y, al pasar el mouse (o al tocarla), se corre hacia arriba o hacia
-   abajo y deja ver la foto.
+   Doce ventanas, una por mes, 6 por fila. Cada casilla es una ventana: la imagen del mes
+   está encima de la foto. Solo la del mes actual (.mes-actual, la pone sitio.js) está a
+   color y, al pasar el mouse (o al tocarla), se corre hacia arriba o hacia abajo y deja
+   ver la foto. Las demás quedan en grises y cerradas.
      --columnas    = casillas por fila (6; en el celular, 3)
      aspect-ratio  = forma de cada casilla: 4 / 9 alta y angosta
      --recorrido   = cuánto se corre la criatura: 100% del todo; 85% deja ver un borde
-     transition    = 0.7s es la duración del movimiento
-   Las criaturas se ven siempre a color; las fotos, en grises hasta pasar el mouse. */
+     --abrir       = 1.8s es lo que tarda la ventana en abrirse (más alto = más lento); la
+                     foto de detrás sigue en grises hasta que la ventana está del todo abierta
+   Ventanas cerradas: grayscale(1) = gris; brightness(0.7) = qué tan oscuras (más bajo = más
+   oscuras); opacity: 0.88 = cuánto se transparenta la foto de detrás (más bajo = se ve más).
+   La foto de debajo, en grises hasta pasar el mouse. */
 .anuario {
-  --columnas: 6; --recorrido: 100%;
+  --columnas: 6; --recorrido: 100%; --abrir: 1.8s;
   display: grid; grid-template-columns: repeat(var(--columnas), 1fr);
   gap: 2.6rem 0;                          /* espacio entre filas (para los símbolos); 0 entre columnas */
   width: min(94vw, 68rem); margin: 0 auto; margin-left: 50%; transform: translateX(-50%);
@@ -855,23 +892,31 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
 }
 .anuario-criatura {
   position: absolute; inset: 0; z-index: 1;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform var(--abrir) cubic-bezier(0.65, 0, 0.35, 1);
   box-shadow: 0 0 0.6rem rgba(0, 0, 0, 0.35);
 }
-.anuario-criatura img { filter: none; }   /* criaturas a color */
-.anuario-casilla.abre-arriba:hover .anuario-criatura,
-.anuario-casilla.abre-arriba:focus-within .anuario-criatura { transform: translateY(calc(-1 * var(--recorrido))); }
-.anuario-casilla.abre-abajo:hover .anuario-criatura,
-.anuario-casilla.abre-abajo:focus-within .anuario-criatura { transform: translateY(var(--recorrido)); }
-.anuario-casilla:hover .anuario-foto img, .anuario-casilla:focus-within .anuario-foto img { filter: none; }
-/* El símbolo: encima de la casilla si abre hacia arriba, debajo si abre hacia abajo */
+.anuario-criatura img { filter: grayscale(1) brightness(0.7); opacity: 0.88; transition: filter var(--gris-a-color), opacity 0.6s; }   /* cerradas: grises y un poco transparentes */
+.anuario-casilla.mes-actual .anuario-criatura img { filter: none; opacity: 1; }   /* solo el mes actual, a color */
+.anuario-casilla.mes-actual { cursor: pointer; }
+.anuario-casilla.mes-actual.abre-arriba:hover .anuario-criatura,
+.anuario-casilla.mes-actual.abre-arriba:focus-within .anuario-criatura { transform: translateY(calc(-1 * var(--recorrido))); }
+.anuario-casilla.mes-actual.abre-abajo:hover .anuario-criatura,
+.anuario-casilla.mes-actual.abre-abajo:focus-within .anuario-criatura { transform: translateY(var(--recorrido)); }
+/* La foto de detrás: gris mientras la ventana se corre; a color solo cuando ya está abierta
+   del todo (espera --abrir). Al cerrar, vuelve al gris enseguida. */
+.anuario-foto img { transition: filter var(--gris-a-color); }
+.anuario-casilla.mes-actual:hover .anuario-foto img, .anuario-casilla.mes-actual:focus-within .anuario-foto img {
+  filter: none; transition: filter var(--gris-a-color) var(--abrir);
+}
+/* La abreviatura: encima de la casilla si abre hacia arriba, debajo si abre hacia abajo */
 .anuario-simbolo {
   position: absolute; left: 0; right: 0; text-align: center;
-  font-size: 1.5rem; line-height: 1; color: var(--tenue); transition: color 0.4s;
+  font-family: var(--letra-titulos); font-size: 1.15rem; line-height: 1; letter-spacing: 0.04em;
+  color: var(--tenue); opacity: 0.6; transition: color 0.4s;
 }
 .abre-arriba .anuario-simbolo { bottom: calc(100% + 0.6rem); }
 .abre-abajo .anuario-simbolo { top: calc(100% + 0.6rem); }
-.anuario-casilla:hover .anuario-simbolo, .anuario-casilla:focus-within .anuario-simbolo { color: var(--grafito-fuerte); }
+.mes-actual .anuario-simbolo { color: var(--grafito-fuerte); opacity: 1; }
 .laminas:has(> .anuario) { margin-top: 5rem; }
 @media (max-width: 48rem) {
   .anuario { --columnas: 3; gap: 2.6rem 0; }
@@ -920,7 +965,7 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
           mask:
     radial-gradient(circle at 0 50%, var(--perforacion)) 0 50% / 51% var(--dientes) repeat-y,
     radial-gradient(circle at 100% 50%, var(--perforacion)) 100% 50% / 51% var(--dientes) repeat-y;
-  position: relative; filter: grayscale(1); transition: filter 0.4s ease;
+  position: relative; filter: grayscale(1); transition: filter var(--gris-a-color) ease;
 }
 .estampilla-papel {
   position: relative; background: #f3eee0; padding: 12px 12px 30px;
@@ -950,7 +995,7 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
 /* fotos_ocultas: true → cada foto es invisible hasta pasar el mouse (o tocarla); al
    aparecer, toma color, como siempre. Para que se insinúen
    apenas, cambia opacity: 0 por 0.06. */
-.tablero.fotos-ocultas .tablero-foto { opacity: 0; transition: opacity 0.5s ease; }
+.tablero.fotos-ocultas .tablero-foto { opacity: 0; transition: opacity var(--aparecer-oculto) ease-in-out; }
 .tablero.fotos-ocultas .tablero-foto:hover, .tablero.fotos-ocultas .tablero-foto:focus-within { opacity: 1; }
 /* Notas: papeles con texto a máquina */
 .tablero-nota { padding: 1.2em 1.1em 1em; color: #2a2a2a; font-size: 1rem; }
@@ -967,7 +1012,7 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
 .tablero-nota:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
 /* Blanco y negro, como las fotos: las notas y sus chinchetas van en grises y toman color
    al pasar el mouse. La nota ampliada se ve a color. */
-.tablero-nota, .tablero-pieza .chincheta { filter: grayscale(1); transition: filter 0.4s ease; }
+.tablero-nota, .tablero-pieza .chincheta { filter: grayscale(1); transition: filter var(--gris-a-color) ease; }
 .tablero-nota:hover, .tablero-nota:focus-within,
 .tablero-pieza:hover .chincheta, .tablero-pieza:focus-within .chincheta,
 .tablero-nota-ampliada .tablero-nota, .tablero-nota-ampliada .chincheta { filter: none; }

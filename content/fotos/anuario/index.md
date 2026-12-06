@@ -4,81 +4,86 @@ date: 2026-11-30
 # BORRADOR: se ve con  hugo server -D  pero NO se publica.
 # Cuando esté listo, cambia  draft: true  por  draft: false  (aquí y en index.en.md).
 draft: true
-# Anuario: doce criaturas (signos del zodiaco chino) que se corren como ventanas al pasar
-# el mouse y dejan ver una foto debajo (Guía §6, «Álbum anuario»; partials/anuario.html).
+# Anuario: doce ventanas, una por mes (Guía §6, «Álbum anuario»; partials/anuario.html).
+# Solo la ventana del mes actual está a color y se puede abrir: al pasar el mouse se corre
+# y deja ver la foto de debajo. Las otras once quedan en grises y cerradas. El mes lo toma
+# el navegador de quien visita, así que cambia solo cada mes sin volver a publicar.
 anuario: true
-# Portada redonda en la página Fotos (sin marco): portada.svg es la rueda (vectorial;
-# edítala en Inkscape o reemplázala por otro portada.svg).
+# Portada redonda en la página Fotos (sin marco): portada.svg es la rueda de los meses
+# (vectorial; edítala en Inkscape o reemplázala). La versión en inglés usa portada-en.svg.
+portada: "portada.svg"
+# La rueda también reemplaza el título «Anuario» en la página del álbum (la fecha se mantiene).
+titulo_imagen: "portada.svg"
 portada_forma: "circulo"
 # Pequeña e invisible hasta pasar el mouse por encima.
 portada_oculta: true
 portada_ancho: "5rem"
-# Cada bloque es una casilla, en este orden (1.ª fila: Rata a Serpiente; 2.ª: Caballo a Cerdo).
+# Cada bloque es un mes, en orden: el 1.º es enero y el 12.º diciembre
+# (1.ª fila: enero a junio; 2.ª: julio a diciembre).
 #   src       → la foto que queda debajo (foto-01.jpg … foto-12.jpg: reemplázalas por las tuyas)
-#   title     → nombre del signo (no se ve; lo leen los lectores de pantalla)
-#   criatura  → la imagen de encima (criatura-01.jpg …: imágenes de prueba, reemplázalas)
-#   simbolo   → el símbolo que va al lado de la casilla
+#   title     → nombre del mes (no se ve; lo leen los lectores de pantalla)
+#   criatura  → la imagen de encima, la «ventana» (ventana-01.jpg …: solo el fondo, sin letras)
+#   simbolo   → la abreviatura del mes, que va al lado de la casilla
 #   abre      → opcional: "arriba" o "abajo" (por defecto, la 1.ª fila arriba y la 2.ª abajo)
-# portada.svg es solo la portada del álbum en la página Fotos.
 resources:
   - src: "foto-01.jpg"
-    title: "Rata"
+    title: "Enero"
     params:
-      criatura: "criatura-01.jpg"
-      simbolo: "鼠"
+      criatura: "ventana-01.jpg"
+      simbolo: "Ene"
   - src: "foto-02.jpg"
-    title: "Buey"
+    title: "Febrero"
     params:
-      criatura: "criatura-02.jpg"
-      simbolo: "牛"
+      criatura: "ventana-02.jpg"
+      simbolo: "Feb"
   - src: "foto-03.jpg"
-    title: "Tigre"
+    title: "Marzo"
     params:
-      criatura: "criatura-03.jpg"
-      simbolo: "虎"
+      criatura: "ventana-03.jpg"
+      simbolo: "Mar"
   - src: "foto-04.jpg"
-    title: "Conejo"
+    title: "Abril"
     params:
-      criatura: "criatura-04.jpg"
-      simbolo: "兔"
+      criatura: "ventana-04.jpg"
+      simbolo: "Abr"
   - src: "foto-05.jpg"
-    title: "Dragón"
+    title: "Mayo"
     params:
-      criatura: "criatura-05.jpg"
-      simbolo: "龍"
+      criatura: "ventana-05.jpg"
+      simbolo: "May"
   - src: "foto-06.jpg"
-    title: "Serpiente"
+    title: "Junio"
     params:
-      criatura: "criatura-06.jpg"
-      simbolo: "蛇"
+      criatura: "ventana-06.jpg"
+      simbolo: "Jun"
   - src: "foto-07.jpg"
-    title: "Caballo"
+    title: "Julio"
     params:
-      criatura: "criatura-07.jpg"
-      simbolo: "馬"
+      criatura: "ventana-07.jpg"
+      simbolo: "Jul"
   - src: "foto-08.jpg"
-    title: "Cabra"
+    title: "Agosto"
     params:
-      criatura: "criatura-08.jpg"
-      simbolo: "羊"
+      criatura: "ventana-08.jpg"
+      simbolo: "Ago"
   - src: "foto-09.jpg"
-    title: "Mono"
+    title: "Septiembre"
     params:
-      criatura: "criatura-09.jpg"
-      simbolo: "猴"
+      criatura: "ventana-09.jpg"
+      simbolo: "Sep"
   - src: "foto-10.jpg"
-    title: "Gallo"
+    title: "Octubre"
     params:
-      criatura: "criatura-10.jpg"
-      simbolo: "雞"
+      criatura: "ventana-10.jpg"
+      simbolo: "Oct"
   - src: "foto-11.jpg"
-    title: "Perro"
+    title: "Noviembre"
     params:
-      criatura: "criatura-11.jpg"
-      simbolo: "狗"
+      criatura: "ventana-11.jpg"
+      simbolo: "Nov"
   - src: "foto-12.jpg"
-    title: "Cerdo"
+    title: "Diciembre"
     params:
-      criatura: "criatura-12.jpg"
-      simbolo: "豬"
+      criatura: "ventana-12.jpg"
+      simbolo: "Dic"
 ---

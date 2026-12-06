@@ -19,12 +19,15 @@
 {{ $vista := $img.Fit "1600x1600" }}
 {{/* Firma: sí, salvo que el álbum o la foto tengan  firma: false  ("firma" llega en el dict) */}}
 {{ $grande := $img.Fit "3000x3000" }}
+{{/* «limpia»: la misma grande sin firma; es la que se ve en el visor. La firma solo va en
+     la que se descarga o se copia (sitio.js, «Visor»). */}}
+{{ $limpia := $grande }}
 {{ if ne .firma false }}{{ $grande = partial "firma.html" $grande }}{{ end }}
 {{ $alt := .titulo | default "" }}
 {{/* «Descargar» y el crédito ya no van debajo de la foto: aparecen en el visor al
      abrirla en grande (partials/visor.html). */}}
 {{/* La imagen, envuelta en un enlace «ampliable»: al hacer clic se abre el visor */}}
-{{ $imagen := printf `<a class="ampliable" href="%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy"></a>` $grande.RelPermalink $vista.RelPermalink $vista.Width $vista.Height $alt }}
+{{ $imagen := printf `<a class="ampliable" href="%s" data-limpia="%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy"></a>` $grande.RelPermalink $limpia.RelPermalink $vista.RelPermalink $vista.Width $vista.Height $alt }}
 
 {{/* Con minititulo o descripción → lámina «descrita» (cuadrícula texto 1/4 + imagen 3/4);
      con lado "derecha" se agrega «texto-derecha» y se invierte (imagen 3/4 + texto 1/4). */}}

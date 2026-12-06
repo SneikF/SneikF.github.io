@@ -6,3 +6,7 @@ ideas/
 BORRADORES.md
 borradores.sh
 GUIA.md
+# Guía del blog (Typst) y el PDF que se genera con ella: son personales, no se suben
+Guia-actualizar-blog.typ
+Guia-actualizar-blog*.pdf
+guia-imagenes/

@@ -19,8 +19,9 @@
   {{- if eq .Page.Section "microcuentos" }}
     <img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ .Text }}" loading="lazy">
   {{- else }}
-    {{- $grande := partial "firma.html" ($img.Fit "3000x3000") -}}   {{- /* con tu firma */ -}}
-    <a class="ampliable" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ .Text }}" loading="lazy"></a>
+    {{- $limpia := $img.Fit "3000x3000" -}}   {{- /* la que se ve en el visor */ -}}
+    {{- $grande := partial "firma.html" $limpia -}}   {{- /* con tu firma: al descargar o copiar */ -}}
+    <a class="ampliable" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ .Text }}" loading="lazy"></a>
   {{- end }}
     {{- /* El texto entre comillas de ![…](foto.jpg "así") se vuelve el pie de foto */ -}}
     {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}

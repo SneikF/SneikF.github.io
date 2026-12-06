@@ -18,7 +18,23 @@
        (o "derecha"; sin la línea, o con "izquierda", queda a la izquierda como siempre).
        Estilos: header.entrada.titulo-centro / .titulo-derecha (style.css, bloque 6). */}}
   <header class="entrada{{ with .Params.alinear_titulo }} titulo-{{ lower . }}{{ end }}">
-    <h1>{{ .Title }}</h1>
+    {{/* Imagen en lugar del título: en el encabezado del álbum,  titulo_imagen: "portada.svg"
+         (cualquier imagen de su carpeta). El título queda para los lectores de pantalla y la
+         imagen se ve en grises hasta pasar el mouse. Un SVG con textos va dentro de la página
+         para que use la letra del blog. Estilos: h1.titulo-imagen (style.css, bloque 6). */}}
+    {{ $timg := false }}
+    {{ with .Params.titulo_imagen }}{{ $timg = $.Resources.GetMatch . }}{{ end }}
+    {{ if $timg }}
+      <h1 class="titulo-imagen{{ if eq (lower (.Params.portada_forma | default "")) "circulo" }} circulo{{ end }}"><span class="solo-lectores">{{ .Title }}</span>
+        {{- if and (eq $timg.MediaType.SubType "svg") (in $timg.Content "<text") -}}
+          {{ $timg.Content | replaceRE `<\?xml[^>]*\?>` "" | replaceRE `(?s)<!--.*?-->` "" | replaceRE `<svg ` `<svg aria-hidden="true" focusable="false" ` | safeHTML }}
+        {{- else -}}
+          <img src="{{ $timg.RelPermalink }}" alt="">
+        {{- end -}}
+      </h1>
+    {{ else }}
+      <h1>{{ .Title }}</h1>
+    {{ end }}
     {{ if not .Date.IsZero }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></p>{{ end }}
   </header>
 
@@ -126,13 +142,14 @@
                    otro formato, por ejemplo "800x1000" para verticales (Guía §9). */}}
               {{ $vista := $o.Fill "1200x800 Center" }}
               {{ $grande := $o.Fit "3000x3000" }}
+              {{ $limpia := $grande }}   {{/* sin firma: la que se ve en el visor */}}
               {{ if and $firmarAlbum (ne (($mg.params | default dict).firma) false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
               {{ if $una }}
                 {{/* Una foto a la vez: la foto entera (sin recortar) y su texto debajo */}}
                 {{ $vista = $o.Fit "1600x1600" }}
                 {{ $mgp := $mg.params | default dict }}
                 <figure class="secuencia-diapositiva">
-                  <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $mg.title }}" loading="lazy"></a>
+                  <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $mg.title }}" loading="lazy"></a>
                   <figcaption class="diapositiva-texto">
                     {{/* «Lámina I, II…»: palabra de i18n (clave «lamina») y número romano (partials/romano.html) */}}
                     <span class="lamina-numero">{{ if not $soloNum }}{{ i18n "lamina" }} {{ end }}{{ partial "romano.html" (add $k 1) }}</span>
@@ -141,7 +158,7 @@
                   </figcaption>
                 </figure>
               {{ else }}
-              <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ with index $meta (lower .Name) }}{{ .title }}{{ end }}" loading="lazy"></a>
+              <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ with index $meta (lower .Name) }}{{ .title }}{{ end }}" loading="lazy"></a>
               {{ end }}
             {{ end }}
           </div>

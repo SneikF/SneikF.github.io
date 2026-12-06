@@ -206,24 +206,25 @@ La plantilla (`archetypes/resenas.md`) trae `obra` y `autor` como recordatorio; 
 
 ### Álbum anuario
 
-Con `anuario: true` en el encabezado, el álbum es una cuadrícula de criaturas (6 por fila; 3 en el celular). Al pasar el mouse sobre una, se corre como una ventana hacia arriba (1.ª fila) o hacia abajo (2.ª fila) y deja ver la foto que está debajo; un clic la abre en el visor. Cada casilla es un bloque de `resources:`:
+Con `anuario: true` en el encabezado, el álbum es una cuadrícula de doce ventanas, una por mes (6 por fila; 3 en el celular), de enero a diciembre en el orden de los bloques. Solo la ventana del mes actual está a color y se abre: al pasar el mouse se corre hacia arriba (1.ª fila) o hacia abajo (2.ª fila) y deja ver la foto de debajo; un clic la abre en el visor. Las otras once quedan en grises y cerradas. El mes lo toma el navegador de quien visita (`sitio.js`, parte «Anuario»), así que cambia solo cada mes sin volver a publicar. Cada casilla es un bloque de `resources:`:
 
 ```yaml
 anuario: true
 resources:
   - src: "foto-01.jpg"           # la foto de debajo
-    title: "Rata"                # no se ve; lo leen los lectores de pantalla
+    title: "Enero"               # no se ve; lo leen los lectores de pantalla
     params:
-      criatura: "criatura-01.jpg"  # la imagen de encima
-      simbolo: "鼠"                # va al lado de la casilla
+      criatura: "ventana-01.jpg"   # la imagen de encima (la ventana)
+      simbolo: "Ene"               # va al lado de la casilla
+      mes: 1                       # opcional: qué mes es (por defecto, su posición)
       abre: "abajo"                # opcional: "arriba" o "abajo"
 ```
 
-Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
+Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Con `portada: "portada-en.svg"` eliges qué imagen es la portada; así cada idioma puede tener la suya (el Anuario usa `portada.svg` en español y `portada-en.svg` en inglés). Con `titulo_imagen: "portada.svg"` (cualquier imagen de la carpeta) esa imagen reemplaza el título en la página del álbum, en grises hasta pasar el mouse; la fecha se mantiene (así está la rueda del Anuario). Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
 
 ### Portadas en SVG
 
-Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores. Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
+Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores, o déjalos como texto con `font-family="Caveat"` o `"Kalam"`: si el SVG tiene textos, se pone dentro de la página y usa la letra del blog (así está la rueda del Anuario). Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
 
 ### Álbum tablero de detective
 

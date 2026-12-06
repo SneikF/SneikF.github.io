@@ -49,8 +49,12 @@
     {{ $imgs := .Resources.ByType "image" }}
     {{/* Portada: una imagen llamada portada.svg, portada.jpg, portada.png… (o
          portada-algo.*). Si hay un portada.svg, manda sobre las demás. Si no hay ninguna,
-         la primera foto del álbum en orden alfabético. */}}
-    {{ $portada := $imgs.GetMatch "portada*.svg" }}
+         la primera foto del álbum en orden alfabético.
+         También se puede elegir en el encabezado del álbum:  portada: "portada-en.svg"
+         (sirve para tener una portada distinta en cada idioma). */}}
+    {{ $portada := false }}
+    {{ with .Params.portada }}{{ $portada = $imgs.GetMatch . }}{{ end }}
+    {{ if not $portada }}{{ $portada = $imgs.GetMatch "portada*.svg" }}{{ end }}
     {{ if not $portada }}{{ $portada = $imgs.GetMatch "portada*" }}{{ end }}
     {{ if not $portada }}{{ with $imgs }}{{ $portada = index . 0 }}{{ end }}{{ end }}
     {{/* Solo la foto de portada, sin título visible. El nombre del álbum queda como
@@ -60,11 +64,32 @@
            portada_oculta: true      → invisible hasta pasar el mouse
            portada_ancho: "8rem"     → tamaño propio (por defecto, el de su lugar en la mesa)
          Estilos: .album.circulo y .album.oculta en style.css, bloque 14. */}}
-    <a class="album{{ with .Params.portada_forma }} {{ lower . }}{{ end }}{{ if .Params.portada_oculta }} oculta{{ end }}{{ if .Params.portada_ancho }} con-ancho{{ end }}" href="{{ .RelPermalink }}" aria-label="{{ .Title }}"{{ with .Params.portada_ancho }} style="--ancho-propio: {{ . }}"{{ end }}>
+    {{/* Desorden: inclinación (--giro), subida o bajada (--desfase) y corrimiento a los lados
+         (--corrimiento) distintos para cada álbum. Salen de su dirección, así que cada
+         portada conserva su desorden de una publicación a otra (style.css, bloque 14).
+           giro: de −30° a 30° · desfase: de −3.2rem a 3.2rem · corrimiento: de −2.1rem a 2.1rem
+         Las redondas no se inclinan ni se corren. */}}
+    {{ $estilo := slice }}
+    {{ with .Params.portada_ancho }}{{ $estilo = $estilo | append (printf "--ancho-propio: %s" .) }}{{ end }}
+    {{ if ne (lower (.Params.portada_forma | default "")) "circulo" }}
+      {{ $h := int (crypto.FNV32a .RelPermalink) }}
+      {{ $giro := sub (mod $h 23) 11 }}
+      {{ if and (ge $giro -2) (le $giro 2) }}{{ $giro = cond (ge $giro 0) 5 -5 }}{{ end }}
+      {{ $dy := mul (float (sub (mod (div $h 23) 9) 4)) 0.8 }}
+      {{ $dx := mul (float (sub (mod (div $h 207) 7) 3)) 0.7 }}
+      {{ $estilo = $estilo | append (printf "--giro: %ddeg; --desfase: %.1frem; --corrimiento: %.1frem" $giro $dy $dx) }}
+    {{ end }}
+    <a class="album{{ with .Params.portada_forma }} {{ lower . }}{{ end }}{{ if .Params.portada_oculta }} oculta{{ end }}{{ if .Params.portada_ancho }} con-ancho{{ end }}" href="{{ .RelPermalink }}" aria-label="{{ .Title }}"{{ with $estilo }} style="{{ delimit . "; " | safeCSS }}"{{ end }}>
       {{ with $portada }}
         {{ if eq .MediaType.SubType "svg" }}
-          {{/* SVG (vectorial): se usa tal cual, sin reducir; se ve nítido a cualquier tamaño */}}
-          <img src="{{ .RelPermalink }}" alt="" loading="lazy">
+          {{/* SVG (vectorial): se usa tal cual, sin reducir; se ve nítido a cualquier tamaño.
+               Si tiene textos (<text>), va dentro de la página para que use la letra del blog
+               (font-family="Caveat"); si no, como imagen. */}}
+          {{ if in .Content "<text" }}
+            {{ .Content | replaceRE `<\?xml[^>]*\?>` "" | replaceRE `(?s)<!--.*?-->` "" | replaceRE `<svg ` `<svg class="portada-svg" aria-hidden="true" focusable="false" ` | safeHTML }}
+          {{ else }}
+            <img src="{{ .RelPermalink }}" alt="" loading="lazy">
+          {{ end }}
         {{ else }}
           {{/* Foto: copia reducida de hasta 900 px, suficiente para la portada */}}
           {{ $t := (partial "orientar.html" (dict "img" . "girar" .Params.girar)).Fit "900x900" }}
