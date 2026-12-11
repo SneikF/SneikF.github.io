@@ -162,6 +162,6 @@ Suena un portazo y de un empujón don Rubén saca a Helena del cuarto y al insta
 
 -- Pero uno no se traga los billetes, no sirve de nada.
 
--- ¿Pero entonces qué se tragó? A lo mejor se tragó una piedra de estas que me regaló --se miraron y enseguida estaban de acuerdo.
+-- ¿Pero entonces qué se tragó? A lo mejor se tragó una piedra de estas que me regaló --se miraron y enseguida eqstaban de acuerdo.
 
 Primero le metieron las manos en la garganta, pero no salió nada. Luego lo voltearon boca abajo y lo sacudieron para ver si escupía algo y tampoco, solo una baba blanca. Después Helena se agarró el pelo y contuvo las arcadas; le quitaron la camisa y con el mismo machete le abrieron la piel: Helena recordando los cortes de la carnicería y Lorenzo pálido como las tripas que iban saliendo, pero nada. Toda la casa revuelta, todas las tripas afuera y un aire espeso y oxidado. Don Rubén rajado en canal y en las tripas no había nada.

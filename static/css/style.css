@@ -16,6 +16,7 @@
     11. Citas, teoremas, código, tablas         §3
     12. Imágenes y láminas                      §6, §7
     13. Secuencia                               §6, §9 Secuencias
+    13b. Muro (nueve o seis fotos)             §6 Muro
     14. Álbumes regados                         §6, §9
     15. Visor                                   §6 El visor
     16. Pantallas pequeñas                      §9
@@ -27,12 +28,21 @@
     22. Citas (canciones, poemas, libros)       §5
     23. Anuario (al final del archivo)          §6 Álbum anuario
     24. Tablero de detective (al final)         §6 Álbum tablero de detective
+    25. Palabras tachadas (al final)            §5 Palabras tachadas
 
    Unidades: 1rem = 16 px (el tamaño de letra normal del navegador).
    vw / vh = porcentaje del ancho / alto de la ventana (100vw = todo el ancho).
    @media (max-width: 48rem) { … } = reglas que solo valen en pantallas angostas.
    var(--nombre) usa una variable definida con  --nombre: valor;
    ========================================================= */
+
+/* Letra a mano: versiones de Kalam (textos) y Caveat (títulos) con cinco formas de cada letra,
+   que se alternan solas para que no haya dos iguales seguidas. Las crea
+   herramientas/letra-a-mano.py; ahí se cambia cuánto caos tienen (CAOS). */
+@font-face { font-family: "Mano Textos"; font-weight: 300; font-display: swap; src: url("../fonts/mano-textos-300.woff2") format("woff2"); }
+@font-face { font-family: "Mano Textos"; font-weight: 700; font-display: swap; src: url("../fonts/mano-textos-700.woff2") format("woff2"); }
+@font-face { font-family: "Mano Titulos"; font-weight: 500; font-display: swap; src: url("../fonts/mano-titulos-500.woff2") format("woff2"); }
+@font-face { font-family: "Mano Titulos"; font-weight: 700; font-display: swap; src: url("../fonts/mano-titulos-700.woff2") format("woff2"); }
 
 /* ---------- 1. Colores y letras ----------
    Para cambiar tonos o letras, edita solo este bloque. */
@@ -43,38 +53,66 @@
   --tenue: #8a8a8a;          /* fechas, notas */
   --trazo: #9a9a9a;          /* líneas dibujadas */
   --codigo: #ebeae6;
-  --letra: "Kalam", "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;   /* trazo fino */
-  --letra-titulos: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --letra: "Mano Textos", "Kalam", "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;   /* trazo fino */
+  --letra-titulos: "Mano Titulos", "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --ancho: 40rem;
   --gris-a-color: 6.5s;   /* duración del paso de blanco y negro a color en todo el blog (más alto = más lento) */
   --enderezar: 1.2s;        /* lo que tarda una portada de álbum en enderezarse al pasar el mouse (más alto = más lento) */
   --cambio-pagina: 6s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
+  --primera-vez: 2s;       /* lo que tarda en aparecer la portada cuando es lo primero que abre el lector; después se usa --cambio-pagina */
   /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas,
      estampillas ocultas, microcuentos): lo mismo que cada cosa al abrir una página */
   --aparecer-oculto: calc(var(--cambio-pagina) * 0.5);
+  --espacio: 1;   /* espacio entre los textos y las fotos de los álbumes que no tienen  espacio: …  en su encabezado (1 = normal, 2 = el doble, 0.5 = la mitad) */
+  --luz: 1;   /* rayos de la lámpara del botón de tema: 1 = encendida, 0 = apagada */
   color-scheme: light;
 }
+/* Cambio entre claro y oscuro: los colores pasan poco a poco de un tono al otro, a la misma
+   velocidad que el cambio de idioma y de página (--cambio-pagina, bloque 1).
+   @property le dice al navegador que estas variables son colores; sin eso no puede calcular
+   los tonos intermedios y el cambio sería de golpe. Los initial-value son solo un requisito
+   técnico: para cambiar colores edita los bloques 1 y 2, no estas líneas. */
+@property --papel { syntax: "<color>"; inherits: true; initial-value: #f6f5f2; }
+@property --grafito { syntax: "<color>"; inherits: true; initial-value: #3c3c3c; }
+@property --grafito-fuerte { syntax: "<color>"; inherits: true; initial-value: #262626; }
+@property --tenue { syntax: "<color>"; inherits: true; initial-value: #8a8a8a; }
+@property --trazo { syntax: "<color>"; inherits: true; initial-value: #9a9a9a; }
+@property --codigo { syntax: "<color>"; inherits: true; initial-value: #ebeae6; }
+@property --luz { syntax: "<number>"; inherits: true; initial-value: 1; }
+:root {
+  transition-property: --papel, --grafito, --grafito-fuerte, --tenue, --trazo, --codigo, --luz;
+  transition-duration: var(--cambio-pagina);
+  transition-timing-function: ease-in-out;
+}
+
 /* ---------- 2. Modo oscuro: grafito claro sobre papel oscuro ----------
    Se repite dos veces a propósito: el primer bloque sigue la preferencia del sistema
-   (si no tocaste el botón ☾/☀) y el segundo se aplica cuando eliges oscuro con el botón.
+   (si no tocaste la lámpara) y el segundo se aplica cuando eliges oscuro con el botón.
    Si cambias un color oscuro, cámbialo en LOS DOS bloques. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
     --papel: #1d1d1c; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
     --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #282827;
+    --luz: 0;
     color-scheme: dark;
   }
 }
 :root[data-tema="oscuro"] {
   --papel: #1d1d1c; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
   --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #282827;
+  --luz: 0;
   color-scheme: dark;
 }
 
-/* Línea trazada a mano (dos pasadas de lápiz), usada en separadores:
-   bajo la cabecera, en los --- del texto (hr) y sobre los enlaces anterior/siguiente */
+/* Trazos a lápiz, irregulares y con más o menos presión:
+   --linea-lapiz = línea larga de los separadores (bajo la cabecera, en los --- del texto (hr)
+                   y sobre los enlaces anterior/siguiente)
+   --subrayado   = subrayado de los enlaces; se repite sin que se note la unión
+   --subrayado-seccion = el de la sección actual en el menú: un solo trazo, más fuerte */
 :root {
-  --linea-lapiz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4.2 C40 3.1 80 5 120 4 S200 2.9 240 4.4 S330 5.2 400 3.8' fill='none' stroke='%23999' stroke-width='1.1' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M0 4.8 C50 4.4 90 3.6 140 4.6 S230 5 280 3.9 S360 4.2 400 4.5' fill='none' stroke='%23999' stroke-width='.7' opacity='.5'/%3E%3C/svg%3E");
+  --linea-lapiz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='12' viewBox='0 0 1000 12' fill='%23999'%3E%3Cpath d='M0 1.81L10 2.47L20 2.70L30 2.79L40 3.17L50 3.68L60 3.93L70 4.01L80 4.25L90 4.48L100 4.21L110 3.64L120 3.59L130 4.29L140 4.92L150 4.84L160 4.48L170 4.66L180 5.30L190 5.62L200 5.29L210 4.77L220 4.51L230 4.53L240 4.77L250 5.28L260 5.77L270 5.69L280 5.05L290 4.55L300 4.61L310 4.64L320 3.91L330 2.83L340 2.50L350 3.21L360 4.05L370 4.29L380 4.18L390 4.25L400 4.47L410 4.54L420 4.55L430 4.79L440 5.07L450 5.09L460 5.05L470 5.43L480 6.09L490 6.30L500 5.79L510 5.20L520 5.05L530 5.08L540 4.84L550 4.49L560 4.43L570 4.55L580 4.52L590 4.53L600 5.04L610 5.85L620 6.13L630 5.68L640 5.27L650 5.58L660 6.14L670 6.15L680 5.67L690 5.50L700 5.95L710 6.56L720 6.88L730 6.90L740 6.65L750 6.12L760 5.57L770 5.56L780 6.09L790 6.45L800 6.22L810 6.00L820 6.53L830 7.40L840 7.49L850 6.55L860 5.46L870 4.98L880 4.86L890 4.55L900 4.11L910 3.84L920 3.64L930 3.24L940 2.81L950 2.67L960 2.62L970 2.18L980 1.48L990 1.28L1000 1.81L1000 2.67L990 2.17L980 2.79L970 3.90L960 4.37L950 4.07L940 3.91L930 4.41L920 5.14L910 5.58L900 5.89L890 6.39L880 6.99L870 7.48L860 8.00L850 8.66L840 9.02L830 8.67L820 7.96L810 7.67L800 7.83L790 7.77L780 7.21L770 6.69L760 6.71L750 7.02L740 7.15L730 7.24L720 7.57L710 7.83L700 7.55L690 6.99L680 6.86L670 7.21L660 7.29L650 6.74L640 6.21L630 6.38L620 6.91L610 6.98L600 6.39L590 5.66L580 5.13L570 4.81L560 4.78L550 5.19L540 5.79L530 6.10L520 6.20L510 6.72L500 7.73L490 8.31L480 7.80L470 6.81L460 6.49L450 6.96L440 7.32L430 7.02L420 6.50L410 6.27L400 6.19L390 5.91L380 5.53L370 5.26L360 4.94L350 4.47L340 4.29L330 4.79L320 5.63L310 6.04L300 5.96L290 6.07L280 6.67L270 7.19L260 7.14L250 6.79L240 6.57L230 6.37L220 5.92L210 5.50L200 5.61L190 5.99L180 5.92L170 5.35L160 5.06L150 5.38L140 5.68L130 5.29L120 4.55L110 4.28L100 4.67L90 5.23L80 5.61L70 5.80L60 5.72L50 5.22L40 4.56L30 4.22L20 4.12L10 3.62L0 2.67Z' opacity='0.85'/%3E%3Cpath d='M60 6.86L74 6.77L88 6.82L102 6.02L116 5.93L130 6.51L144 6.18L158 5.89L172 6.59L186 6.72L200 6.19L214 5.68L228 5.44L242 5.74L256 6.43L270 6.67L284 7.09L298 8.20L312 8.46L326 7.83L340 7.95L354 8.24L368 7.88L382 7.60L396 7.29L410 6.67L424 6.38L438 5.88L452 4.85L466 4.68L480 5.82L480 5.95L466 5.73L452 5.63L438 6.84L424 7.53L410 7.60L396 7.96L382 8.23L368 8.37L354 8.49L340 8.34L326 8.63L312 9.29L298 8.75L284 7.59L270 7.31L256 7.01L242 6.26L228 6.15L214 6.39L200 6.49L186 6.94L172 6.84L158 6.38L144 6.68L130 7.12L116 6.78L102 6.80L88 7.44L74 7.63L60 6.98Z' opacity='0.5'/%3E%3Cpath d='M560 8.23L574 7.71L588 7.55L603 8.07L617 7.63L631 6.37L645 6.15L660 6.20L674 5.61L688 5.24L702 5.01L717 4.54L731 4.41L745 4.08L759 3.80L773 4.68L788 5.62L802 5.57L816 5.63L830 5.74L845 5.30L859 5.06L873 4.99L887 4.89L902 5.43L916 5.62L930 5.07L930 5.15L916 6.12L902 6.07L887 5.67L873 5.72L859 5.92L845 6.33L830 6.48L816 5.91L802 5.85L788 6.09L773 5.08L759 4.08L745 4.47L731 4.77L717 4.76L702 5.34L688 6.08L674 6.62L660 7.04L645 6.95L631 7.25L617 8.36L603 8.73L588 8.48L574 8.74L560 8.30Z' opacity='0.5'/%3E%3C/svg%3E");
+  --subrayado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='8' viewBox='0 0 320 8' fill='%238c8c8c'%3E%3Cpath d='M0 3.10L8 2.51L16 2.67L24 2.80L32 3.18L40 2.57L48 2.93L56 3.23L64 2.88L72 2.29L80 1.83L88 2.19L96 2.40L104 2.49L112 3.11L120 2.89L128 3.57L136 3.00L144 3.18L152 2.39L160 2.65L168 3.11L176 2.87L184 2.69L192 2.34L200 3.01L208 2.77L216 2.62L224 3.15L232 3.90L240 4.52L248 4.29L256 4.16L264 4.11L272 3.48L280 3.62L288 2.83L296 3.24L304 2.90L312 3.51L320 3.10L320 3.88L312 4.56L304 4.89L296 4.73L288 4.51L280 5.06L272 5.22L264 4.86L256 5.41L248 5.61L240 6.16L232 4.83L224 4.47L216 3.64L208 3.36L200 3.23L192 3.07L184 3.72L176 3.70L168 4.41L160 4.11L152 3.82L144 3.88L136 4.39L128 4.88L120 4.50L112 4.40L104 4.68L96 3.94L88 3.46L80 2.54L72 3.48L64 3.46L56 3.94L48 3.95L40 3.92L32 4.01L24 3.44L16 3.65L8 3.23L0 3.88Z' opacity='0.9'/%3E%3Cpath d='M30 5.47L40 5.49L50 4.92L60 4.42L70 3.86L80 4.04L90 3.31L100 3.59L110 3.34L120 3.35L130 3.48L140 4.01L150 4.66L150 4.71L140 4.41L130 3.78L120 4.31L110 4.16L100 4.42L90 4.36L80 4.49L70 4.47L60 5.09L50 5.46L40 6.06L30 5.52Z' opacity='0.6'/%3E%3Cpath d='M205 5.15L215 4.53L225 4.39L235 4.09L245 4.01L256 4.17L266 3.74L276 3.51L286 3.35L296 3.99L296 4.03L286 3.75L276 3.90L266 4.18L256 4.79L245 5.00L235 4.90L225 5.24L215 5.21L205 5.19Z' opacity='0.55'/%3E%3C/svg%3E");
+  --subrayado-seccion: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='10' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 4.91L5 4.75L9 4.56L12 4.58L16 4.38L20 4.01L24 3.66L27 3.49L31 3.51L35 3.54L39 3.39L42 3.05L46 2.68L50 2.43L54 2.38L58 2.48L61 2.66L65 2.93L69 3.28L73 3.62L76 3.77L80 3.66L84 3.48L88 3.40L91 3.50L95 3.70L99 3.86L99 4.06L95 4.10L91 4.14L88 4.23L84 4.34L80 4.46L76 4.59L73 4.72L69 4.73L65 4.51L61 4.19L58 3.97L54 4.02L50 4.27L46 4.53L42 4.63L39 4.60L35 4.55L31 4.57L27 4.65L24 4.77L20 4.96L16 5.29L12 5.72L9 6.09L5 5.86L1 5.35Z'/%3E%3Cpath d='M14 5.11L17 4.88L19 4.75L22 4.74L25 4.91L27 5.10L30 5.27L33 5.38L35 5.38L38 5.27L41 5.09L43 4.87L46 4.67L48 4.53L51 4.45L54 4.41L56 4.38L59 4.33L62 4.21L64 4.05L67 3.89L70 3.72L72 3.59L75 3.53L78 3.55L80 3.65L83 3.78L83 3.86L80 3.79L78 3.75L75 3.79L72 3.94L70 4.19L67 4.51L64 4.85L62 5.11L59 5.28L56 5.38L54 5.41L51 5.41L48 5.43L46 5.49L43 5.59L41 5.72L38 5.83L35 5.89L33 5.88L30 5.80L27 5.68L25 5.56L22 5.49L19 5.41L17 5.36L14 5.35Z' opacity='.6'/%3E%3C/svg%3E");
 }
 
 /* ---------- 3. Base ---------- */
@@ -89,6 +127,7 @@ html.saliendo body > main { opacity: 0; transition: opacity calc(var(--cambio-pa
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+html { scrollbar-color: var(--trazo) var(--papel); }   /* la barra de desplazamiento cambia de tono junto con la página */
 .filtros { position: absolute; width: 0; height: 0; }
 
 /* Letra del texto: tamaño, grosor y separación (Guía §9, «Letras» y «Tamaños») */
@@ -102,6 +141,7 @@ body {
   font-size: 1.3rem;
   font-weight: 300;      /* versión fina de la letra: más liviana para leer */
   letter-spacing: -0.025em;   /* letras más juntas (Kalam viene muy espaciada) */
+  font-feature-settings: "calt" 1;   /* alterna las formas de cada letra (sin esto, letter-spacing lo apaga) */
   word-spacing: -0.04em;
   line-height: 1.75;
 }
@@ -124,8 +164,21 @@ body > header.sitio, body > main, body > footer.sitio { width: 100%; }
 body > main { flex: 1 0 auto; }
 main.columna { padding-top: 3rem; padding-bottom: 1rem; }
 
-a { color: var(--grafito-fuerte); text-decoration: underline; text-decoration-color: var(--trazo); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-color: var(--grafito-fuerte); }
+/* Enlaces: subrayados a lápiz. 0.33em = qué tan cerca de la letra va el trazo (más alto = más
+   arriba). Cada enlace empieza en otra parte del trazo (--desde), para que no salgan iguales.
+   Al pasar el mouse se repasa: una segunda línea encima. */
+a {
+  color: var(--grafito-fuerte); text-decoration: none;
+  background: var(--subrayado) var(--desde, 0px) calc(100% - 0.33em + 4px) / 320px 8px repeat-x;
+}
+a:nth-of-type(2n) { --desde: -87px; }
+a:nth-of-type(3n) { --desde: -171px; }
+a:nth-of-type(5n) { --desde: -246px; }
+a:where(:hover) {
+  background-image: var(--subrayado), var(--subrayado);
+  background-position: var(--desde, 0px) calc(100% - 0.33em + 4px), calc(var(--desde, 0px) - 130px) calc(100% - 0.33em + 5px);
+}
+a.ampliable { background-image: none; }   /* las fotos no se subrayan */
 
 p, ul, ol, blockquote, pre, table, figure, details { margin: 0 0 1.3rem; }
 /* Las imágenes van en grises y recuperan el color al pasar el mouse */
@@ -146,11 +199,11 @@ h1 { font-size: clamp(2.6rem, 7vw, 3.6rem); margin-top: 0; }
 h2 { font-size: 2.1rem; }
 h3 { font-size: 1.7rem; }
 h4 { font-size: 1.45rem; }
-h1 a, h2 a { color: inherit; text-decoration: none; }
+h1 a, h2 a { color: inherit; text-decoration: none; background-image: none; }
 
 hr {
-  border: 0; height: 8px; margin: 2.4rem auto; width: 60%;
-  background: var(--linea-lapiz) center / 100% 8px no-repeat;
+  border: 0; height: 12px; margin: 2.4rem auto; width: 60%;
+  background: var(--linea-lapiz) center / 1000px 12px repeat-x;
 }
 
 .tenue, .meta, time, .resumen { color: var(--tenue); }
@@ -164,40 +217,39 @@ header.sitio {
   padding: 1.8rem 1.5rem 1.2rem;
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
   gap: 0.6rem 2rem;
-  background: var(--linea-lapiz) bottom / 100% 8px no-repeat;
+  background: var(--linea-lapiz) bottom / 1000px 12px repeat-x;
 }
 .nombre {
   font-family: var(--letra-titulos);
   font-weight: 500;
   font-size: 1.6rem;
   color: var(--grafito-fuerte);
-  text-decoration: none;
+  text-decoration: none; background-image: none;
   filter: url(#lapiz);
   transition: color 0.2s;
 }
 /* .derecha agrupa el menú y los botones */
 .derecha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.6rem; margin-left: auto; }
 .menu { display: flex; flex-wrap: wrap; gap: 0.2rem 1.3rem; }
-.menu a { color: var(--grafito); text-decoration: none; font-size: 1.25rem; transition: color 0.2s; }
-.menu a:hover { text-decoration: underline; text-decoration-color: var(--trazo); }
+.menu a { color: var(--grafito); text-decoration: none; background-image: none; font-size: 1.25rem; transition: color 0.2s; }
+.menu a:hover { background-image: var(--subrayado); }
 
-/* Botones de idioma (ES/EN) y de tema (☾/☀) */
+/* Botones de idioma (ES/EN) y de tema (lámpara) */
 .controles { display: flex; align-items: center; gap: 0.8rem; }
-.controles .idioma { color: var(--tenue); text-decoration: none; font-size: 1.05rem; }
-.controles .idioma:hover { color: var(--grafito-fuerte); }
-.boton-tema {
-  background: none; border: 1px solid var(--trazo); border-radius: 50%;
-  width: 1.9rem; height: 1.9rem; padding: 0; cursor: pointer;
-  color: var(--grafito); font-size: 0.95rem; line-height: 1;
-}
-.boton-tema:hover { border-color: var(--grafito); }
-.icono-claro { display: none; }
-:root[data-tema="oscuro"] .icono-claro { display: inline; }
-:root[data-tema="oscuro"] .icono-oscuro { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) .icono-claro { display: inline; }
-  :root:not([data-tema="claro"]) .icono-oscuro { display: none; }
-}
+/* Los dos botones van apagados para no llamar la atención, y se aclaran al acercar el mouse.
+   0.6 = qué tanto se ven (1 = del todo; más bajo = más apagados) */
+.controles .idioma, .controles .boton-tema { opacity: 0.6; transition: opacity 0.3s; }
+.controles .idioma:hover, .controles .idioma:focus-visible, .controles .boton-tema:hover, .controles .boton-tema:focus-visible { opacity: 1; }
+/* Lámpara: el dibujo está en partials/lampara.html. Usa los colores del blog, así que cambia
+   de tono junto con la página. Para cambiar el tamaño, edita el width de .lampara (el padding
+   del botón solo agranda la zona donde se puede tocar). */
+.boton-tema { background: none; border: 0; padding: 0.15rem 0.5rem; cursor: pointer; line-height: 0; }
+.lampara { display: block; width: 1.6rem; height: auto; overflow: visible; }
+.lampara path { fill: none; stroke: var(--tenue); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.lampara circle { fill: var(--tenue); }   /* --tenue: más apagada que el texto; con --grafito resalta más */
+.lampara .l-luz { opacity: var(--luz); }   /* los rayos se apagan a la vez que cambian los colores */
+/* Cordón: el punto del que cuelga, para que el hilo se estire hacia abajo al jalarlo */
+.l-cordon path { transform-origin: 12px 17.7px; }
 
 /* Botones de idioma y tema: en la barra superior van en el borde derecho de la página,
    uno debajo del otro. El menú conserva su lugar. */
@@ -208,21 +260,41 @@ header.sitio { max-width: min(calc(var(--ancho) + 20rem), calc(100% - 11rem)); }
 header.sitio .derecha { margin-right: 0; }
 /* Botones de idioma y tema: fijos en la esquina superior derecha, se quedan a la vista al
    bajar o subir la página (position: fixed). Para que se vayan con la página, usa absolute.
-   El fondo color papel evita que se mezclen con el texto o las fotos que pasan por debajo. */
+*/
 header.sitio .controles {
   position: fixed; top: 1.4rem; right: 1.6rem; z-index: 50;
   flex-direction: column; align-items: center; gap: 0.5rem;
 }
-header.sitio .controles .idioma, header.sitio .controles .boton-tema { background-color: var(--papel); }
+/* Idioma: ES y EN, con el idioma actual encerrado a lápiz. Al cambiar de idioma el trazo
+   viejo se borra mientras la página se desvanece, y el nuevo se va dibujando durante toda la
+   transición: empieza al tocar el botón y se cierra cuando la página nueva terminó de aparecer.
+   html.saliendo-idioma = se tocó el botón · html.trazando-idioma = ya en la página nueva
+   (las pone sitio.js; --trazo-desde, lo que el trazo ya llevaba, lo calcula head.html) */
 .controles .idioma {
-  display: grid; place-items: center;
-  width: 2.4rem; height: 1.7rem;
-  border: 1px solid var(--trazo); border-radius: 4px;
-  color: var(--grafito); font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1;
-  text-decoration: none;
+  display: flex; font-size: 0.9rem; letter-spacing: 0.04em; line-height: 1; text-decoration: none; background-image: none;
 }
-.controles .idioma:hover { border-color: var(--grafito); color: var(--grafito-fuerte); }
-.controles .boton-tema { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
+.idioma span { position: relative; display: grid; place-items: center; width: 1.95rem; height: 1.7rem; padding-top: 0.1rem; }
+.id-actual { color: var(--grafito); }
+.id-otro { color: var(--tenue); }
+.idioma:hover .id-otro { color: var(--grafito-fuerte); }
+.idioma svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* El trazo punteado que se ve. stroke-dasharray = largo de cada punto y separación entre ellos */
+.id-trazo { fill: none; stroke: var(--tenue); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0.5 2.7; }
+/* La máscara: un trazo continuo, invisible, que va destapando los puntos al animarse */
+.id-mascara {
+  fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round;
+  stroke-dasharray: 1 2; stroke-dashoffset: 0;   /* 0 = círculo completo, 1.02 = sin dibujar */
+}
+.id-otro .id-mascara { stroke-dashoffset: 1.02; }
+@keyframes trazar { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes borrar { to { stroke-dashoffset: 1.02; } }
+@keyframes a-tenue { to { color: var(--tenue); } }
+@keyframes a-grafito { to { color: var(--grafito); } }
+html.saliendo-idioma .id-actual { animation: a-tenue calc(var(--cambio-pagina) * 0.45) ease-in-out forwards; }
+html.saliendo-idioma .id-otro { animation: a-grafito calc(var(--cambio-pagina) * 0.45) ease-in-out forwards; }
+html.saliendo-idioma .id-actual .id-mascara { animation: borrar calc(var(--cambio-pagina) * 0.45) ease-in-out forwards; }
+html.saliendo-idioma .id-otro .id-mascara { animation: trazar calc(var(--cambio-pagina) * 1.45) ease-in-out both; }
+html.trazando-idioma .id-actual .id-mascara { animation: trazar calc(var(--cambio-pagina) * 1.45) ease-in-out var(--trazo-desde, 0s) both; }
 /* En pantallas de menos de 64rem (~1024 px) los botones vuelven a la fila del menú */
 @media (max-width: 64rem) {
   header.sitio { max-width: calc(var(--ancho) + 20rem); }   /* botones dentro de la barra */
@@ -340,10 +412,12 @@ header.entrada.con-imagen {
 .menu a[aria-current],
 .seccion .menu a[aria-current] {
   color: var(--grafito-fuerte);
-  text-decoration: underline;
-  text-decoration-color: var(--grafito);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
+  position: relative; background-image: none;
+}
+/* Su subrayado: el trazo se estira al ancho de la palabra y toma el color del texto */
+.menu a[aria-current]::after {
+  content: ""; position: absolute; left: -0.15em; right: -0.15em; bottom: 0.02em; height: 0.5em;
+  background: var(--grafito); -webkit-mask: var(--subrayado-seccion) center / 100% 100% no-repeat; mask: var(--subrayado-seccion) center / 100% 100% no-repeat;
 }
 
 /* ---------- 9. Listas de entradas (layouts/_default/list.html) ---------- */
@@ -353,8 +427,8 @@ header.entrada.con-imagen {
 h2.anio { font-size: 1.7rem; color: var(--tenue); }
 .lista { list-style: none; padding: 0; }
 .lista li { margin: 0 0 1rem; }
-.lista a { font-size: 1.35rem; text-decoration: none; }
-.lista a:hover { text-decoration: underline; text-decoration-color: var(--trazo); }
+.lista a { font-size: 1.35rem; text-decoration: none; background-image: none; }
+.lista a:hover { background-image: var(--subrayado); }
 .lista time { font-size: 1.05rem; margin-left: 0.5rem; white-space: nowrap; }
 .lista .resumen { display: block; font-size: 1.1rem; line-height: 1.45; }
 .mas { font-size: 1.1rem; color: var(--tenue); }
@@ -390,15 +464,15 @@ h1.titulo-imagen.circulo svg, h1.titulo-imagen.circulo img { clip-path: circle(5
 .comilla { font-family: var(--letra-titulos); font-weight: 500; font-size: 1.15em; line-height: 1; }
 /* Etiquetas (#algebra) y enlaces a la entrada anterior / siguiente */
 .etiquetas { margin-top: 2.5rem; font-size: 1.1rem; }
-.etiquetas a { margin-right: 0.8rem; color: var(--tenue); text-decoration: none; }
+.etiquetas a { margin-right: 0.8rem; color: var(--tenue); text-decoration: none; background-image: none; }
 .etiquetas a:hover { color: var(--grafito-fuerte); }
 .vecinos {
   display: flex; justify-content: space-between; gap: 1rem;
   margin-top: 2.5rem; padding-top: 1.2rem; font-size: 1.15rem;
-  background: var(--linea-lapiz) top / 100% 8px no-repeat;
+  background: var(--linea-lapiz) top / 1000px 12px repeat-x;
 }
-.vecinos a { text-decoration: none; color: var(--grafito); }
-.vecinos a:hover { text-decoration: underline; text-decoration-color: var(--trazo); }
+.vecinos a { text-decoration: none; background-image: none; color: var(--grafito); }
+.vecinos a:hover { background-image: var(--subrayado); }
 .toc { font-size: 1.1rem; }
 
 /* ---------- 11. Citas, teoremas, código y tablas (Guía §3) ---------- */
@@ -459,17 +533,17 @@ figcaption { color: var(--tenue); font-size: 1.1rem; text-align: center; margin-
 .laminas { width: min(92vw, 64rem); margin-left: 50%; transform: translateX(-50%); }
 /* Espacio entre el texto del álbum (o su título) y la primera foto.
    Más grande = las fotos empiezan más abajo. (Guía §9, «Tamaños») */
-.laminas { margin-top: 10rem; }
+.laminas { margin-top: calc(10rem * var(--espacio)); }
 /* Espacio entre la última foto y los enlaces anterior/siguiente y el pie de página */
-.laminas { margin-bottom: 7rem; }
-figure.lamina { margin: 0 0 6.5rem; text-align: center; }   /* separación entre foto y foto (Guía §9) */
+.laminas { margin-bottom: calc(7rem * var(--espacio)); }
+figure.lamina { margin: 0 0 calc(6.5rem * var(--espacio)); text-align: center; }   /* separación entre foto y foto (Guía §9) */
 .lamina-titulo { font-family: var(--letra-titulos); font-size: 1.8rem; font-weight: 500; color: var(--grafito-fuerte); margin: 0; filter: url(#lapiz); }
 /* .lamina-acciones: el enlace Descargar ya no va bajo las fotos (ahora está en el visor);
    estas reglas quedan sin uso y se pueden borrar */
 .lamina-acciones { margin: 0 0 1.2rem; }
 .lamina-acciones a {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  margin: 0 0.6rem; color: var(--tenue); text-decoration: none; font-size: 1.15rem;
+  margin: 0 0.6rem; color: var(--tenue); text-decoration: none; background-image: none; font-size: 1.15rem;
 }
 .lamina-acciones a:hover { color: var(--grafito-fuerte); }
 .lamina-acciones svg, .visor-barra svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -544,8 +618,8 @@ figure.secuencia-bloque { margin: 0; }
    descripción, y bajando el pie de página. Bájalo (por ejemplo, 70vh) para menos espacio. */
 .secuencia-bloque .secuencia { min-height: 100vh; }
 /* En un álbum en secuencia, el espacio de arriba ya lo da el bloque centrado */
-.laminas:has(> .secuencia-bloque) { margin-top: 3rem; margin-bottom: 0; }
-.secuencia-texto { display: flex; flex-direction: column; gap: 0.3rem; max-width: 40rem; margin: 0 0 1.6rem; text-align: left; }
+.laminas:has(> .secuencia-bloque) { margin-top: calc(3rem * var(--espacio)); margin-bottom: 0; }
+.secuencia-texto { display: flex; flex-direction: column; gap: 0.3rem; max-width: 40rem; margin: 0 0 calc(1.6rem * var(--espacio)); text-align: left; }
 .secuencia { display: flex; align-items: center; gap: 0.8rem; }
 .secuencia-ventana { flex: 1; min-width: 0; }
 .secuencia.activa .secuencia-ventana { overflow: hidden; }
@@ -571,6 +645,39 @@ figure.secuencia-bloque { margin: 0; }
 .diapositiva-texto { max-width: 36rem; margin: 1.2rem auto 0; text-align: center; min-height: 3.5rem; }
 .diapositiva-texto .lamina-minititulo { display: block; margin-bottom: 0.3rem; }
 
+/* ---------- 13b. Muro: nueve o seis fotos por página ----------
+   Plantilla: partials/muro.html · movimiento: sitio.js «Muro» (Guía §6, «Álbum en muro»).
+   El muro entero cabe en el alto de la ventana y va cerca del texto de arriba:
+   los espacios se agrandan o achican con  espacio: …  en el encabezado del álbum. */
+/* Ancho máximo para que quepan todas las filas: con tres filas (nueve fotos) y con dos (seis) */
+.secuencia-bloque { --ancho-muro: calc((100vh - 7.2rem - calc(2rem * var(--espacio))) * 1.5); }
+.secuencia-bloque:has(.muro[data-por="6"]) { --ancho-muro: calc((100vh - 7.2rem - calc(2rem * var(--espacio))) * 2.25); }
+.laminas:has(.muro) { margin-top: calc(1.5rem * var(--espacio)); margin-bottom: calc(4rem * var(--espacio)); }
+.secuencia-texto:has(+ .muro) { width: min(100%, var(--ancho-muro)); max-width: none; margin: 0 auto calc(2rem * var(--espacio)); }   /* mismo ancho que el muro */
+.secuencia-bloque .secuencia-texto:has(+ .muro), .secuencia-texto:has(+ .muro) .lamina-descripcion { font-size: inherit; line-height: 1.6; }   /* del tamaño del texto del blog, como la canción */
+.muro-fotos {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem;
+  width: min(100%, var(--ancho-muro)); margin: 0 auto;
+}
+.muro-foto, .muro-hueco { display: block; aspect-ratio: 3 / 2; }
+.muro-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Todo el muro pasa a color a la vez, no foto por foto: con el mouse sobre cualquier foto (o entre
+   ellas) y también sobre los botones ‹ ›, para que al cambiar de página no vuelva al gris */
+.muro-fotos:hover img, .muro-fotos:focus-within img, .muro:has(.muro-pie button:hover) .muro-foto img { filter: none; }
+/* Con JavaScript: las fotos de todas las páginas comparten los mismos lugares y solo se ven las
+   de la página actual. 1.6s = lo que tarda una foto en fundirse con la siguiente (si lo
+   cambias, cambia también FUNDIDO en sitio.js). */
+.muro.activo .muro-foto { display: none; opacity: 0; transition: opacity 1.6s ease-in-out; }
+.muro.activo .muro-foto.puesta { display: block; }
+.muro.activo .muro-foto.visible { opacity: 1; }
+.muro-pie { display: flex; justify-content: center; align-items: center; gap: 1.2rem; margin-top: 1rem; color: var(--tenue); }
+.muro:not(.activo) .muro-pie { display: none; }
+.muro-pie button { background: none; border: 0; padding: 0.4rem 0.7rem; color: inherit; cursor: pointer; line-height: 0; }
+.muro-pie button:hover { color: var(--grafito-fuerte); }
+.muro-pie svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.muro-cuenta { min-width: 3.5rem; text-align: center; }
+@media (max-width: 48rem) { .muro-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; } }
+
 /* ---------- 14. Álbumes: regados como fotos impresas sobre una mesa ----------
    Plantilla: partials/albumes.html (Guía §6, §9). */
 .albumes {
@@ -588,7 +695,7 @@ figure.secuencia-bloque { margin: 0; }
   transform: rotate(var(--giro, 0deg)) translate(var(--corrimiento, 0), var(--desfase, 0));
   /* se endereza en --enderezar (bloque 1), un poco antes de terminar de pasar a color */
   transition: transform var(--enderezar) ease, box-shadow var(--enderezar) ease;
-  text-decoration: none;
+  text-decoration: none; background-image: none;
 }
 /* Que se monten un poco unas sobre otras: margen negativo (más negativo = más encima).
    La que tiene el mouse encima se endereza pero no pasa al frente: las que la tapan la
@@ -616,7 +723,7 @@ figure.secuencia-bloque { margin: 0; }
    con el círculo ocupando toda la imagen. */
 .album.circulo { margin: 0 2.5rem; padding: 0; background: none; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22); }
 .album.circulo img, .album.circulo svg { border-radius: 50%; }
-.album svg.portada-svg { display: block; width: 100%; height: auto; }
+.album svg { display: block; width: 100%; height: auto; }
 .album.circulo .album-titulo { inset: 0; border-radius: 50%; }
 /* Tamaño propio (portada_ancho: en el encabezado del álbum): manda también en el celular */
 .album.con-ancho { --ancho-foto: var(--ancho-propio) !important; }
@@ -659,6 +766,23 @@ figure.secuencia-bloque { margin: 0; }
   .visor.modo-secuencia .visor-vecino { display: none; }
   .visor.modo-secuencia .visor-principal { max-width: 94vw; }
 }
+/* Muro (Guía §6): la foto sola y a color, qué foto es arriba y las miniaturas de las vecinas abajo */
+.visor-cuenta, .visor-miniaturas { display: none; }
+.visor.modo-miniaturas .visor-principal { max-width: 86vw; max-height: calc(100vh - 12rem); filter: none; }
+.visor.modo-miniaturas .visor-lienzo { padding-bottom: 3rem; }
+.visor.modo-miniaturas .visor-cuenta { display: block; position: absolute; top: 1.3rem; left: 1.6rem; z-index: 1; color: #a8a8a8; font-size: 1rem; }
+.visor.modo-miniaturas .visor-miniaturas { display: flex; justify-content: center; gap: 6px; position: absolute; left: 0; right: 0; bottom: 1rem; z-index: 1; pointer-events: none; }
+.visor-miniaturas button { width: 5.2rem; aspect-ratio: 3 / 2; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.35; transition: opacity 0.5s; pointer-events: auto; }
+.visor-miniaturas button.actual, .visor-miniaturas button:hover, .visor-miniaturas button:focus-visible { opacity: 1; }
+.visor-miniaturas img { display: block; width: 100%; height: 100%; object-fit: cover; filter: none; }
+.visor.modo-miniaturas.ampliado .visor-miniaturas { display: none; }
+.visor.modo-miniaturas.ampliado .visor-lienzo { padding: 0; }
+.visor-lienzo .visor-fantasma { position: fixed; max-width: none; max-height: none; pointer-events: none; filter: none; }
+@media (max-width: 48rem) {
+  .visor.modo-miniaturas .visor-principal { max-width: 94vw; }
+  .visor-miniaturas button { width: 3.6rem; }
+  .visor.modo-miniaturas .visor-cuenta { top: auto; bottom: 4.4rem; left: 0; right: 0; text-align: center; }
+}
 /* Acercada: la foto queda centrada mientras sea más pequeña que la pantalla (margin: auto
    en un contenedor flex) y se puede recorrer cuando es más grande: así el zoom es continuo */
 .visor.ampliado .visor-lienzo { display: flex; overflow: auto; }
@@ -695,7 +819,7 @@ figure.secuencia-bloque { margin: 0; }
 .visor.con-texto.modo-secuencia .visor-lienzo { padding-bottom: 7rem; }
 .visor.ampliado .visor-texto { display: none; }
 /* «Descargar»: ícono en la barra de arriba (partials/visor.html) */
-.visor-descargar { text-decoration: none; }
+.visor-descargar { text-decoration: none; background-image: none; }
 .visor-descargar svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 /* Flechas para pasar de foto */
 .visor-flecha {
@@ -737,7 +861,7 @@ h1.con-lateral {
 h1.con-lateral .titulo-lateral { margin-left: auto; }   /* a la derecha aunque el título esté oculto */
 h1 .titulo-lateral {
   font-size: 0.5em;
-  color: var(--tenue); text-decoration: none; transition: color 0.2s;
+  color: var(--tenue); text-decoration: none; background-image: none; transition: color 0.2s;
 }
 h1 .titulo-lateral:hover { color: var(--grafito-fuerte); }
 /* La hoja (no se llama .microcuentos porque así se llama también el body de la sección): más ancha que la columna de texto y con alto mínimo, para que haya
@@ -797,7 +921,7 @@ h1 .titulo-lateral:hover { color: var(--grafito-fuerte); }
    Dentro de una fila, la descripción va debajo de cada foto (no al lado). */
 .fila-laminas {
   display: grid; grid-template-columns: repeat(var(--fotos, 2), minmax(0, 1fr));
-  gap: 2.5rem; align-items: start; margin: 0 0 6.5rem;
+  gap: 2.5rem; align-items: start; margin: 0 0 calc(6.5rem * var(--espacio));
 }
 .fila-laminas figure.lamina { margin: 0; }
 .fila-laminas figure.lamina img { max-height: 70vh; width: auto; max-width: 100%; }
@@ -917,7 +1041,23 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
 .abre-arriba .anuario-simbolo { bottom: calc(100% + 0.6rem); }
 .abre-abajo .anuario-simbolo { top: calc(100% + 0.6rem); }
 .mes-actual .anuario-simbolo { color: var(--grafito-fuerte); opacity: 1; }
-.laminas:has(> .anuario) { margin-top: 5rem; }
+/* Reloj de los meses (portada.svg y portada-en.svg del álbum): la portada y el título.
+   La aguja la gira sitio.js («Anuario») hasta el mes de hoy. Toma los colores del tema.
+   En reposo todo va atenuado (opacity: 0.5) y el mes de hoy, un poco más fuerte (0.85);
+   al pasar el mouse se resalta. */
+.reloj-meses { color: var(--grafito); overflow: visible; }
+.reloj-aro, .aguja-mes, .reloj-meses text { opacity: 0.5; transition: opacity 0.8s ease; }
+.reloj-meses text { font-family: var(--letra-titulos); font-weight: 500; }
+:is(.reloj-meses:hover, .album:hover .reloj-meses, .album:focus-visible .reloj-meses) :is(.reloj-aro, .aguja-mes) { opacity: 1; }
+:is(.reloj-meses:hover, .album:hover .reloj-meses, .album:focus-visible .reloj-meses) text { opacity: 0.7; }
+.reloj-meses text.mes-de-hoy { opacity: 0.85; }
+:is(.reloj-meses:hover, .album:hover .reloj-meses, .album:focus-visible .reloj-meses) text.mes-de-hoy { opacity: 1; }
+.reloj-zona { pointer-events: all; }   /* todo el círculo responde al mouse, no solo los trazos */
+.reloj-meses .aguja-mes { transform-box: view-box; transform-origin: 50% 50%; }
+h1.titulo-imagen.circulo svg.reloj-meses { clip-path: none; filter: none; }   /* sin recortar las puntas de los hilos */
+/* En la página Fotos: un dibujo sobre el papel, sin sombra, y siempre derecho para que la aguja no engañe */
+.album.circulo:has(.reloj-meses) { box-shadow: none; --giro: 0deg !important; z-index: -1; }   /* z-index: -1 = debajo de todas las demás portadas */
+.laminas:has(> .anuario) { margin-top: calc(5rem * var(--espacio)); }
 @media (max-width: 48rem) {
   .anuario { --columnas: 3; gap: 2.6rem 0; }
 }
@@ -1040,7 +1180,7 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
    la plantilla: 9rem por fila de estampillas).
      width de .tablero.regadas .tablero-foto = tamaño de cada estampilla (hasta 8rem,
      siempre más pequeña que las notas) */
-.tablero.regadas { display: block; position: relative; height: var(--alto, 40rem); padding: 0; margin: 2rem 0 3rem; }
+.tablero.regadas { display: block; position: relative; height: var(--alto, 40rem); padding: 0; margin: calc(2rem * var(--espacio)) 0 calc(3rem * var(--espacio)); }
 .tablero.regadas .tablero-foto { position: absolute; width: clamp(4.5rem, 12%, 8rem); }
 .tablero.regadas .tablero-foto:hover, .tablero.regadas .tablero-foto:focus-within { z-index: 9 !important; }
 .tablero-notas {
@@ -1056,3 +1196,28 @@ figure.lamina.descrita.vertical-abajo,  .fila-laminas figure.lamina.descrita.al-
   .tablero { --columnas: 2; gap: 2.5rem 1.4rem; }
   .tablero-notas { grid-template-columns: 1fr; }
 }
+
+/* ---------- 25. Palabras tachadas ----------
+   ~~así~~ en el texto, o <del class="doble">, "rayado" o "garabato" para otros tachones.
+   Una corrección pegada al tachón, <del>mal</del><ins>bien</ins>, se escribe más arriba.
+   Son para palabras o frases cortas: lo tachado no se parte entre dos líneas.
+   El trazo toma el color del texto (por eso cambia con el modo oscuro). */
+:root {
+  --tachon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 17.9Q9 17.7 13 16.7Q17 15.7 21 15.6Q26 15.5 30 16.2Q34 16.8 38 16.6Q42 16.4 46 16.3Q50 16.1 54 15.6Q58 15.2 62 15.4Q66 15.5 70 15.4Q74 15.3 79 15.2Q83 15.1 87 14.6Q91 14.0 95 14.2L99 14.4' stroke-width='1.5' opacity='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --tachon-otro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 14.3Q9 14.8 13 15.0Q17 15.1 21 15.4Q26 15.7 30 15.5Q34 15.4 38 15.7Q42 16.1 46 15.1Q50 14.1 54 14.7Q58 15.4 62 16.1Q66 16.7 70 16.5Q74 16.2 79 16.6Q83 17.0 87 16.2Q91 15.4 95 15.9L99 16.4' stroke-width='1.6' opacity='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --tachon-doble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 13.5Q9 13.9 13 13.7Q17 13.4 21 13.6Q26 13.7 30 13.6Q34 13.6 38 12.9Q42 12.3 46 12.2Q50 12.0 54 12.8Q58 13.5 62 12.8Q66 12.2 70 12.1Q74 12.0 79 12.6Q83 13.3 87 12.7Q91 12.1 95 12.4L99 12.7' stroke-width='1.5' opacity='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1 19.4Q9 19.0 13 18.7Q17 18.3 21 19.1Q26 19.9 30 18.8Q34 17.6 38 18.2Q42 18.7 46 19.1Q50 19.5 54 18.4Q58 17.3 62 17.8Q66 18.3 70 18.3Q74 18.3 79 17.5Q83 16.7 87 17.1Q91 17.4 95 17.7L99 18.0' stroke-width='1.3' opacity='0.85' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --tachon-rayado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 24L7 8L7 25L12 5L13 22L20 6L19 23L24 7L23 22L28 5L29 26L34 4L34 26L39 6L39 24L45 7L44 24L51 6L49 21L56 6L54 26L60 7L60 22L66 8L65 25L70 7L71 26L78 6L76 22L82 6L81 26L87 7L86 22L91 5L91 23L96 7L97 22' stroke-width='1.2' opacity='0.95' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --tachon-garabato: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.0 24.0L12.9 23.1L15.9 19.9L17.4 15.2L17.1 10.3L15.4 6.7L12.7 5.3L10.1 6.7L8.3 10.6L8.1 15.7L9.6 20.7L12.6 24.1L16.5 25.2L20.3 23.8L23.3 20.4L24.8 16.0L24.6 11.9L22.8 9.1L20.2 8.2L17.6 9.4L15.8 12.3L15.5 16.2L17.0 20.2L20.0 23.3L23.9 24.6L27.8 23.6L30.8 20.6L32.3 16.2L32.0 11.4L30.3 7.7L27.6 6.2L25.0 7.3L23.2 10.9L23.0 15.9L24.5 20.9L27.5 24.5L31.4 25.6L35.2 24.1L38.2 20.3L39.7 15.6L39.5 11.0L37.7 7.9L35.1 7.0L32.5 8.2L30.7 11.2L30.5 15.1L31.9 18.9L34.9 21.7L38.8 22.8L42.7 21.8L45.7 18.8L47.2 14.6L46.9 10.1L45.2 6.6L42.5 5.1L39.9 6.0L38.2 9.3L37.9 14.2L39.4 19.2L42.4 22.9L46.3 24.2L50.1 22.7L53.1 18.9L54.6 13.9L54.4 9.1L52.6 5.8L50.0 4.8L47.4 6.2L45.6 9.6L45.4 13.8L46.9 17.8L49.9 20.7L53.7 21.7L57.6 20.6L60.6 17.8L62.1 13.9L61.8 9.8L60.1 6.7L57.5 5.4L54.8 6.3L53.1 9.5L52.8 14.2L54.3 19.1L57.3 22.9L61.2 24.4L65.1 23.2L68.1 19.6L69.5 14.6L69.3 9.7L67.5 6.2L64.9 5.2L62.3 6.8L60.5 10.4L60.3 15.1L61.8 19.4L64.8 22.4L68.6 23.4L72.5 22.3L75.5 19.4L77.0 15.5L76.8 11.7L75.0 8.8L72.4 7.6L69.7 8.6L68.0 11.6L67.7 15.9L69.2 20.5L72.2 24.1L76.1 25.7L80.0 24.6L83.0 21.1L84.5 16.2L84.2 11.1L82.4 7.4L79.8 6.1L77.2 7.6L75.4 11.3L75.2 16.2L76.7 20.8L79.7 23.9L83.5 24.8L87.4 23.4L90.4 20.2L91.9 16.0L91.7 12.0L89.9 9.2L87.3 8.0L84.6 9.0L82.9 11.8L82.6 15.7L84.1 19.9L87.1 23.1L91.0 24.5' stroke-width='1.3' opacity='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M15.9 13.6L14.6 10.3L12.3 9.1L9.8 9.9L8.0 12.6L7.6 16.1L9.0 19.5L12.0 21.9L16.0 23.0L20.1 22.3L23.5 20.1L25.5 16.8L25.8 13.0L24.5 9.8L22.1 8.0L19.6 8.3L17.9 10.8L17.5 14.7L18.9 18.9L21.9 22.1L25.8 23.4L30.0 22.4L33.4 19.5L35.4 15.7L35.7 12.0L34.3 9.3L32.0 8.2L29.5 8.9L27.7 11.0L27.4 14.2L28.8 17.6L31.7 20.6L35.7 22.2L39.9 21.9L43.3 19.6L45.3 15.8L45.5 11.6L44.2 8.2L41.9 6.8L39.4 7.8L37.6 10.7L37.3 14.8L38.7 18.7L41.6 21.5L45.6 22.7L49.7 22.0L53.2 19.8L55.1 16.8L55.4 13.5L54.1 10.8L51.8 9.5L49.3 9.9L47.5 12.2L47.1 16.0L48.5 20.3L51.5 23.8L55.5 25.4L59.6 24.7L63.0 21.9L65.0 17.9L65.3 13.9L64.0 11.0L61.6 10.0L59.1 10.9L57.4 13.3L57.0 16.5L58.4 19.8L61.4 22.5L65.3 23.8L69.5 23.3L72.9 21.1L74.9 17.5L75.2 13.5L73.8 10.0L71.5 8.2L69.0 8.8L67.2 11.5L66.9 15.5L68.3 19.5L71.2 22.5L75.2 23.5L79.4 22.4L82.8 19.7L84.8 16.2L85.0 12.7L83.7 10.1L81.4 8.8L78.9 9.1L77.1 11.1L76.8 14.4L78.2 18.1L81.1 21.3L85.1 23.0L89.2 22.4L92.7 19.7L94.6 15.6L94.9 11.3' stroke-width='1.2' opacity='0.9' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+del { position: relative; display: inline-block; color: var(--tenue); text-decoration: none; white-space: nowrap; }
+del::after {
+  content: ""; position: absolute; left: -0.2em; right: -0.2em; top: 50%; height: 1.2em; margin-top: -0.55em;
+  background: var(--grafito); pointer-events: none;
+  -webkit-mask: var(--trazo-tachon, var(--tachon)) center / 100% 100% no-repeat; mask: var(--trazo-tachon, var(--tachon)) center / 100% 100% no-repeat;
+}
+del:nth-of-type(even) { --trazo-tachon: var(--tachon-otro); }
+del.doble { --trazo-tachon: var(--tachon-doble); }
+del.rayado { --trazo-tachon: var(--tachon-rayado); }
+del.garabato { --trazo-tachon: var(--tachon-garabato); }
+ins { color: var(--grafito); text-decoration: none; }
+del + ins { display: inline-block; font-size: 0.9em; line-height: 1; transform: translateY(-0.5em) rotate(-2deg); margin-left: 0.15em; }

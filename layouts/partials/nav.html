@@ -10,16 +10,23 @@
   {{ end }}
 </nav>
 <div class="controles">
-  {{/* Botón de idioma: lleva a la traducción de esta misma página (el archivo .en.md);
-       si la página no está traducida, lleva al inicio del otro idioma (Guía §12). */}}
+  {{/* Botón de idioma: muestra los dos idiomas y lleva a la traducción de esta misma página
+       (el archivo .en.md); si la página no está traducida, lleva al inicio del otro idioma
+       (Guía §12). El idioma actual va encerrado en un trazo punteado; al cambiar, ese trazo se borra y se
+       dibuja el del otro (style.css «Idioma»; el trazo es el <path> de aquí abajo). */}}
   {{ $traducciones := .Translations }}
   {{ if not $traducciones }}{{ $traducciones = site.Home.Translations }}{{ end }}
-  {{ range $traducciones }}
-    <a class="idioma" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" title="{{ i18n "idioma" }} {{ .Language.LanguageName }}">{{ upper .Language.Lang }}</a>
+  {{ range first 1 $traducciones }}
+    <a class="idioma" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" title="{{ i18n "idioma" }} {{ .Language.LanguageName }}" aria-label="{{ i18n "idioma" }} {{ .Language.LanguageName }}">
+      {{- range site.Home.AllTranslations -}}
+        {{- $id := printf "idioma-%s-%d" .Language.Lang now.UnixNano -}}   {{/* nombre único de cada máscara */}}
+        <span class="{{ if eq .Language.Lang $actual.Language.Lang }}id-actual{{ else }}id-otro{{ end }}">{{ upper .Language.Lang }}<svg viewBox="0 0 30 26" aria-hidden="true" focusable="false"><mask id="{{ $id }}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="40" height="34"><path class="id-mascara" pathLength="1" d="M22 3C11 0 1 5 2 13C3 22 17 25 25 20C32 15 28 4 15 3"/></mask><g mask="url(#{{ $id }})"><path class="id-trazo" d="M22 3C11 0 1 5 2 13C3 22 17 25 25 20C32 15 28 4 15 3"/></g></svg></span>
+      {{- end -}}
+    </a>
   {{ end }}
-  {{/* Botón de tema claro/oscuro: lo hace funcionar sitio.js («Tema»). Se ve ☾ en modo
-       claro y ☀ en modo oscuro (reglas .icono-claro / .icono-oscuro en style.css). */}}
+  {{/* Botón de tema claro/oscuro: lo hace funcionar sitio.js («Tema»). Es una lámpara con
+       cordón: encendida = claro, apagada = oscuro (partials/lampara.html). */}}
   <button class="boton-tema" type="button" aria-label="{{ i18n "cambiarTema" }}" title="{{ i18n "cambiarTema" }}">
-    <span class="icono-oscuro" aria-hidden="true">☾</span><span class="icono-claro" aria-hidden="true">☀</span>
+    {{ partial "lampara.html" . }}
   </button>
 </div>

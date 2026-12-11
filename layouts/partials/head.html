@@ -9,13 +9,23 @@
      poco (Guía §9). Si algo falla, aparece solo a los 3 segundos. */
   document.documentElement.classList.add('llegando');
   setTimeout(function () { document.documentElement.classList.remove('llegando'); }, 3000);
+  /* Primera vez: si lo primero que abre el lector en esta visita es la portada, aparece más
+     rápido (--primera-vez en style.css). Después, todo sigue a la velocidad de siempre.
+     La visita dura hasta que se cierra la pestaña. */
+  try {
+    {{ if .IsHome }}if (!sessionStorage.getItem('visitado')) document.documentElement.classList.add('primera-vez');{{ end }}
+    sessionStorage.setItem('visitado', '1');
+  } catch (e) {}
   /* Aplica el tema guardado antes de pintar, para que no parpadee */
   try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
   /* Al llegar desde el botón ES/EN: la página se oculta un instante hasta que sitio.js la pone
      a la misma altura que la anterior (máximo 1,5 s, por si algo falla). */
   try {
-    if (sessionStorage.getItem('posicionIdioma')) {
-      document.documentElement.classList.add('cambiando-idioma');
+    var pi = JSON.parse(sessionStorage.getItem('posicionIdioma') || 'null');
+    if (pi) {
+      document.documentElement.classList.add('cambiando-idioma', 'trazando-idioma');
+      /* El trazo a lápiz del idioma sigue desde donde iba en la página anterior */
+      document.documentElement.style.setProperty('--trazo-desde', (pi.t - Date.now()) + 'ms');
       setTimeout(function () { document.documentElement.classList.remove('cambiando-idioma'); }, 1500);
     }
   } catch (e) {}
@@ -25,7 +35,12 @@
 {{/* Descripción para buscadores: la de la entrada o, si no tiene, la del idioma (hugo.toml) */}}
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.descripcion }}{{ end }}">
 <meta name="author" content="{{ site.Params.autor }}">
-{{/* Fuentes libres (licencia OFL) servidas por Bunny Fonts, sin rastreo */}}
+{{/* Las letras del blog están en static/fonts y se declaran al principio de style.css.
+     preload: se piden de una vez, para que la página no cambie de letra al abrirse. */}}
+<link rel="preload" href="{{ "fonts/mano-textos-300.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/mano-titulos-500.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{/* De reserva (solo se bajan si falla la anterior o falta algún signo): las originales,
+     libres (licencia OFL), servidas por Bunny Fonts, sin rastreo */}}
 {{/* Para cambiar de letra (Guía §9, «Letras»): cambia aquí el nombre y los grosores
      (kalam:300,700 = fina y negrita) y luego --letra y --letra-titulos en style.css. */}}
 <link rel="preconnect" href="https://fonts.bunny.net">
@@ -33,6 +48,16 @@
 {{/* ?v=… cambia en cada construcción del sitio: obliga al navegador a usar la versión nueva */}}
 {{ $version := now.Unix }}
 <link rel="stylesheet" href="{{ "css/style.css" | relURL }}?v={{ $version }}">
+<script>
+  /* Si la página anterior se cerró a mitad del cambio claro/oscuro, aquí el color sigue desde
+     donde iba, sin saltos (lo guarda sitio.js, «Tema»). Va después de style.css porque
+     necesita que los colores ya estén definidos. */
+  try {
+    var c = JSON.parse(sessionStorage.getItem('cambioTema') || 'null');
+    sessionStorage.removeItem('cambioTema');
+    if (c && Date.now() - c.t < 10000) document.documentElement.animate(c.pasos, { duration: c.falta, id: 'cambio-tema' });
+  } catch (e) {}
+</script>
 <script defer src="{{ "js/sitio.js" | relURL }}?v={{ $version }}"></script>
 {{/* Aviso para lectores RSS */}}
 {{ with .OutputFormats.Get "rss" }}

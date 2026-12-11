@@ -2,24 +2,52 @@
 
 Notas para mí: cómo escribir, previsualizar y publicar. El sitio se hace con [Hugo](https://gohugo.io) y se publica en [GitHub Pages](https://pages.github.com).
 
+Este archivo es el resumen. La guía completa, con figuras, ejemplos y glosario, es `Guia-actualizar-blog.pdf` (se genera con `typst compile Guia-actualizar-blog.typ`). Cuando aquí o en los comentarios del código dice «guía PDF, §6», es el capítulo 6 de ese PDF.
+
+## Palabras que se repiten en esta guía
+
+| Palabra | Qué es |
+|---|---|
+| **Entrada** | Una nota, un cuento, una opinión o una reseña: un archivo `.md`, o una carpeta con `index.md` y sus imágenes. |
+| **Encabezado** | Las líneas entre los dos `---` al principio de un `.md`: título, fecha y opciones (`draft: true`, `imagen: …`). |
+| **Borrador** | Una entrada o un álbum con `draft: true`. Se ve en tu computador con `hugo server -D`, pero no se publica. |
+| **Sección** | Cada parte del menú (Notas, Cuentos, Opiniones, Fotos): una carpeta de `content/` con su `_index.md`. |
+| **Álbum** | Una carpeta de `content/fotos/` con su `index.md` y sus fotos. |
+| **Bloque de una foto** | Las líneas de `resources:` que empiezan con `- src: "foto.jpg"`: el título, la descripción y las opciones de esa foto. |
+| **Bloque de `style.css`** | Cada parte numerada de ese archivo. El índice está al principio. |
+| **Variable** | Un nombre que empieza con `--`, como `--cambio-pagina`. Se define una vez, al principio de `style.css`, y al cambiarla cambia todo lo que la usa. |
+| **Plantilla** | Un archivo `.html` de `layouts/`: decide cómo se arma la página. |
+| **Etiqueta** (*shortcode*) | Algo como `{{< foto … >}}` dentro del texto: Hugo lo cambia por un pedazo de página ya armado. |
+| **Visor** | La pantalla donde una foto se ve en grande al tocarla. |
+
 ## Estructura
 
 ```
-content/
-  _index.md            texto de la portada
-  acerca.md            página "Acerca"
-  posts/               notas de matemáticas y computación (con KaTeX)
+content/                 lo que escribes
+  _index.md              texto de la portada
+  acerca.md              página «Acerca»
+  como-citar.md          página «Cómo citar»
+  posts/                 notas de matemáticas y computación
   cuentos/
+  microcuentos/          la hoja que parece en blanco (enlace en Cuentos)
   opiniones/
-  fotos/<album>/       un álbum por carpeta: index.md + las fotos
-layouts/               plantillas (sin tema externo)
-static/css/style.css   todo el estilo
-.github/workflows/     construye y publica el sitio en cada push
+  resenas/               reseñas (enlace en Opiniones)
+  fotos/<álbum>/         un álbum por carpeta: index.md + las fotos
+layouts/                 plantillas (sin tema externo)
+static/css/style.css     toda la apariencia
+static/js/sitio.js       lo que se mueve: tema, idioma, álbumes, visor
+static/fonts/            la letra del blog
+static/img/              imágenes sueltas (fotos ocultas del inicio)
+i18n/                    frases fijas en cada idioma
+archetypes/              lo que trae escrito una entrada nueva
+herramientas/            el programa que crea la letra
+hugo.toml                configuración: idiomas, menú, nombre
+.github/workflows/       construye y publica el sitio en cada push
 ```
 
 ## 1. Instalar Hugo (una vez)
 
-Hace falta **Hugo 0.122 o más reciente** (por la extensión que deja pasar el LaTeX).
+Hace falta **Hugo 0.130 o más reciente**, en su versión *extended* (GitHub publica con la 0.131.0; es la misma que tengo instalada).
 
 ```bash
 hugo version                     # comprobar
@@ -36,6 +64,12 @@ hugo server -D        # -D muestra también los borradores
 ```
 
 Abre http://localhost:1313. Cada vez que guardas un archivo la página se recarga.
+
+Si cambiaste algo del diseño (menú, botones, letra) y unas páginas salen nuevas y otras viejas, detén el servidor (Ctrl+C) y arráncalo así, para que las rehaga todas:
+
+```bash
+hugo server -D --disableFastRender
+```
 
 ## 3. Escribir una entrada nueva
 
@@ -65,10 +99,10 @@ No es obligatorio traducir todo: si una entrada no tiene versión en inglés, si
 
 ### Matemáticas, teoremas y fotos
 
-- Fórmulas (en `posts/`): `$x^2$` en línea, `$$ ... $$` en bloque. Ya existen `\R`, `\N`, `\Z`, `\Q`, `\C`.
+- Fórmulas (en `posts/`): `$x^2$` en línea, `$$ ... $$` en bloque. Ya existen `\R`, `\N`, `\Z`, `\Q`, `\C`. En otra sección, agrega `math: true` al encabezado.
 - Teoremas: `<div class="teorema">`, `<div class="definicion">` o `<div class="prueba">`, con una línea en blanco después de abrir y antes de cerrar.
 - Índice en entradas largas: `toc: true` en el encabezado.
-- Fotos: la que se llame `portada.jpg` es la portada del álbum. Los pies de foto van en `resources:` (mira el álbum de ejemplo). Antes de agregarlas, quítales los metadatos (pueden tener tu ubicación) y redúcelas:
+- Fotos: la que se llame `portada.jpg` es la portada del álbum. Los pies de foto van en `resources:` (mira `content/fotos/ejemplo-album/`). Antes de agregarlas, quítales los metadatos (pueden tener tu ubicación) y redúcelas:
 
   ```bash
   mogrify -auto-orient -strip -resize '2400x2400>' -quality 85 *.jpg   # ImageMagick, trabaja sobre copias
@@ -112,11 +146,12 @@ Convierte la entrada en carpeta, pon la imagen al lado del `index.md` y agrega u
 ---
 title: "Caminar la ciudad"
 imagen: "calle.jpg"
+girar_imagen: "derecha"   # solo si la foto sale acostada
 ---
 ```
 
 El título y la fecha quedan a la izquierda y la imagen a la derecha (en el celular, la imagen va debajo del título).
-Ejemplos: `opiniones/leer-en-papel/` (solo imagen en el título), `opiniones/caminar-la-ciudad/` y `cuentos/el-faro/` (imagen en el título y en el texto), `opiniones/ejemplo.md` y `cuentos/ejemplo.md` (sin imágenes).
+Ejemplos, los dos en borrador: `opiniones/caminar-la-ciudad/` y `cuentos/observe/` (imagen en el título y en el texto).
 
 ### Imágenes dentro de una entrada
 
@@ -140,6 +175,19 @@ y varios párrafos.
 En el celular la imagen queda arriba y la descripción debajo.
 
 Cada `{{< foto … >}}` necesita su `{{< /foto >}}`; si no lleva texto, ciérrala en la misma línea: `{{< foto src="foto.jpg" />}}`. Si no, Hugo da el error *shortcode "foto" must be closed or self-closed* (el número tras `index.md:` es la línea de la etiqueta abierta). Comentar el cierre con `<!-- -->` no sirve: Hugo lee las etiquetas aun dentro de comentarios.
+
+### Qué tipos de álbum hay
+
+Sin ninguna de estas líneas, el álbum es **normal**: una foto debajo de otra, numeradas (Lámina I, II, III…).
+
+| En el encabezado | Cómo se ve | Ejemplo (en `content/fotos/`) |
+|---|---|---|
+| (nada) | Una foto debajo de otra | `museos-pleonasmo`, `costa` |
+| `secuencia: true` | Una fila de tres fotos que se recorre con ‹ › | — |
+| `secuencia: "una"` | Una sola foto a la vez, con su texto debajo | `nuevo-album` |
+| `muro: 6` o `muro: 9` | Seis o nueve fotos por página, en filas de tres | `montana` |
+| `anuario: true` | Doce ventanas, una por mes | `anuario` |
+| `tablero: true` | Tablero de detective: estampillas y notas | `maquinas-y-sombras` |
 
 ### Fotos de un álbum con descripción
 
@@ -165,10 +213,17 @@ En la sección Fotos, los álbumes aparecen regados y en orden aleatorio (cambia
 
 **Descripción a la derecha:** dentro de `params` agrega `lado: "derecha"`. Sin esa línea, la descripción va a la izquierda. En las entradas, la etiqueta también lo acepta: `{{< foto src="…" titulo="…" lado="derecha" >}}`.
 
-**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum (mira `content/fotos/montana/`). La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, se abre en grande con la anterior y la siguiente a los lados (clic en ellas o en las flechas para avanzar). El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto.
+**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum. La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, se abre en grande con la anterior y la siguiente a los lados (clic en ellas o en las flechas para avanzar). El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto.
+
+**Muro (varias fotos por página):** agrega `muro: 6` (dos filas de tres) o `muro: 9` (tres filas de tres) en el encabezado del álbum, en `index.md` y en `index.en.md`. Así está `content/fotos/montana/`. Con ‹ › se pasa de página y cada foto se funde con la siguiente en su lugar. En el celular van dos por fila, seis por página. La frase de arriba es la descripción de la primera foto.
+
+- `ampliar: false`: las fotos no se abren al tocarlas (así está Montaña).
+- `ampliar: true`, o sin esa línea: se abren en el visor, con las miniaturas de las vecinas debajo.
+- Al pasar el mouse por cualquier foto, todo el muro pasa a color a la vez (lo que tarda es `--gris-a-color`).
+- Para separar o acercar la frase y las fotos, cambia `espacio: 1` en el encabezado del álbum (mira [Espacio entre el texto y las fotos](#espacio-entre-el-texto-y-las-fotos)).
 
 Las fotos se numeran solas (Lámina I, II, III…) en orden alfabético por nombre de archivo; para cambiar el orden, renómbralas (`01-cerros.jpg`, `02-mediodia.jpg`…).
-En cualquier imagen, el clic abre el visor (lupa para acercar, pantalla completa, flechas ← → y Esc para cerrar).
+En cualquier imagen (menos en un álbum con `ampliar: false`), el clic abre el visor (lupa para acercar, pantalla completa, flechas ← → y Esc para cerrar).
 
 ### Citas: canciones, poemas y libros
 
@@ -206,7 +261,7 @@ La plantilla (`archetypes/resenas.md`) trae `obra` y `autor` como recordatorio; 
 
 ### Álbum anuario
 
-Con `anuario: true` en el encabezado, el álbum es una cuadrícula de doce ventanas, una por mes (6 por fila; 3 en el celular), de enero a diciembre en el orden de los bloques. Solo la ventana del mes actual está a color y se abre: al pasar el mouse se corre hacia arriba (1.ª fila) o hacia abajo (2.ª fila) y deja ver la foto de debajo; un clic la abre en el visor. Las otras once quedan en grises y cerradas. El mes lo toma el navegador de quien visita (`sitio.js`, parte «Anuario»), así que cambia solo cada mes sin volver a publicar. Cada casilla es un bloque de `resources:`:
+Con `anuario: true` en el encabezado, el álbum es una cuadrícula de doce ventanas, una por mes (6 por fila; 3 en el celular), en el orden de los bloques. Solo la ventana del mes actual está a color y se abre: al pasar el mouse se corre hacia arriba (1.ª fila) o hacia abajo (2.ª fila) y deja ver la foto de debajo; un clic la abre en el visor. Las otras once quedan en grises y cerradas. El mes lo toma el navegador de quien visita (`sitio.js`, parte «Anuario»), así que cambia solo cada mes sin volver a publicar. Cada casilla es un bloque de `resources:`:
 
 ```yaml
 anuario: true
@@ -216,15 +271,24 @@ resources:
     params:
       criatura: "ventana-01.jpg"   # la imagen de encima (la ventana)
       simbolo: "Ene"               # va al lado de la casilla
-      mes: 1                       # opcional: qué mes es (por defecto, su posición)
+      mes: 1                       # qué mes es: 1 = enero … 12 = diciembre
       abre: "abajo"                # opcional: "arriba" o "abajo"
 ```
 
-Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Con `portada: "portada-en.svg"` eliges qué imagen es la portada; así cada idioma puede tener la suya (el Anuario usa `portada.svg` en español y `portada-en.svg` en inglés). Con `titulo_imagen: "portada.svg"` (cualquier imagen de la carpeta) esa imagen reemplaza el título en la página del álbum, en grises hasta pasar el mouse; la fecha se mantiene (así está la rueda del Anuario). Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
+Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Con `portada: "portada-en.svg"` eliges qué imagen es la portada; así cada idioma puede tener la suya (el Anuario usa `portada.svg` en español y `portada-en.svg` en inglés). Con `titulo_imagen: "portada.svg"` (cualquier imagen de la carpeta) esa imagen reemplaza el título en la página del álbum, en grises hasta pasar el mouse (así está el reloj del Anuario). Con `ocultar_fecha: true` no se muestra la fecha, y con `alinear_titulo: "centro"` la imagen queda centrada. Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
+
+**El reloj del Anuario:** es un dibujo con los doce meses, desordenados a propósito, un aro de hilo y una aguja de coser enhebrada cuya punta señala el mes de hoy. Sale en la página Fotos y arriba del álbum, en lugar del título. La aguja se mueve sola cada mes: usa la fecha del computador de quien visita (`sitio.js`, parte «Anuario»).
+
+- Tamaño en la página Fotos: `portada_ancho: "11rem"` en el encabezado del álbum.
+- Tamaño arriba del álbum: `width` de `h1.titulo-imagen svg`, en `style.css`.
+- **Orden de los meses:** el reloj copia el de los cuadros. Para cambiarlo, mueve los bloques enteros de `resources:` en `index.md` y en `index.en.md`: el primero va arriba y los demás, como las agujas del reloj. Dos bloques separados por seis puestos quedan opuestos (así están octubre y diciembre). Enero va siempre junto a diciembre. Cada bloque lleva su `mes:` (1 = enero … 12 = diciembre).
+- Nombres de los meses: el `simbolo` de cada bloque.
+- Qué tan tenue se ve: `opacity: 0.5` en `.reloj-aro, .aguja-mes, .reloj-meses text`, y `0.85` para el mes de hoy (`.mes-de-hoy`), en el bloque 23 de `style.css`. Al pasar el mouse se resalta.
+- En la página Fotos queda siempre debajo de las demás portadas.
 
 ### Portadas en SVG
 
-Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores, o déjalos como texto con `font-family="Caveat"` o `"Kalam"`: si el SVG tiene textos, se pone dentro de la página y usa la letra del blog (así está la rueda del Anuario). Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
+Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores, o déjalos como texto con `font-family="Caveat"` o `"Kalam"`: si el SVG tiene textos, se pone dentro de la página y usa la letra del blog (así está el reloj del Anuario). Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
 
 ### Álbum tablero de detective
 
@@ -250,6 +314,25 @@ notas:
 
 Ejemplo: `content/fotos/maquinas-y-sombras/` (borrador). Plantilla: `layouts/partials/tablero.html`; apariencia: bloque 24 de `style.css`; notas ampliadas: parte «Tablero» de `static/js/sitio.js`. Detalles en la guía PDF, §6.
 
+### Espacio entre el texto y las fotos
+
+Cada álbum tiene su propio espacio. En el encabezado de su `index.md`, escribe una línea con el número que quieras:
+
+```yaml
+espacio: 1.5
+```
+
+| Escribe | Resultado |
+|---|---|
+| `1` (o sin la línea) | el espacio normal |
+| `1.5` | la mitad más |
+| `2` | el doble |
+| `0.5` | la mitad |
+
+Sirve en todos los tipos de álbum y solo cambia ese álbum. Mueve el espacio entre el título o la descripción y las fotos (como «Despierto…» en Montaña), entre una foto y la siguiente, y después de la última. La versión en inglés usa el mismo número, a menos que `index.en.md` tenga el suyo.
+
+Para cambiar de una vez los álbumes que no tienen esa línea: `--espacio`, al principio de `static/css/style.css`.
+
 ### Opciones de cada foto de un álbum
 
 Dentro del bloque de cada foto en `resources:` (en `index.md` y también en `index.en.md`):
@@ -268,19 +351,63 @@ resources:
 ```
 
 - **Orden:** las fotos salen en el orden de sus bloques en `resources:`; las que no tienen bloque van después (por nombre) y la portada siempre al final. Para mover una foto, mueve su bloque entero; si solo cambias el `src`, intercambias los textos, no las fotos.
-- En el encabezado del álbum: `secuencia: true` (fila circular) y `alinear_titulo: "centro"` o `"derecha"`; el subtítulo sigue al título.
-- `firma: false` en el encabezado del álbum: sus fotos se ven y se descargan sin firma (así está la Montaña). En el bloque de una foto: solo esa.
+- En el encabezado del álbum: `alinear_titulo: "centro"` o `"derecha"` (el subtítulo sigue al título) y `solo_numeros: true` («IV» en vez de «Lámina IV»).
+- `firma: false` en el encabezado del álbum: sus fotos se ven y se descargan sin firma (así está Montaña). En el bloque de una foto: solo esa.
 - Nota «Secuencia de N fotos…»: el texto está en `[secuencia]` de `i18n/es.toml` y `i18n/en.toml` (todos los álbumes); en un solo álbum, `nota_secuencia: "Mi texto"` en su encabezado, o `nota_secuencia: false` para quitarla.
 - «Descargar» y el crédito aparecen solo al abrir la foto en el visor.
 
-Detalles y ejemplos en la guía PDF (versión 5), §6.
+Detalles y ejemplos en la guía PDF, §6.
 
-### Tonos y letras
+### Colores
 
-Todo está al principio de `static/css/style.css`: `--papel` (fondo), `--grafito` (texto), `--grafito-fuerte` (títulos), `--tenue` (fechas), `--trazo` (líneas), y `--letra` / `--letra-titulos` (fuentes: Kalam fina y Caveat).
-Los tonos del modo oscuro están justo debajo, repetidos en dos bloques: cambia ambos.
-El grano de lápiz de los títulos es el filtro `lapiz` en `layouts/_default/baseof.html`; para quitarlo, borra las líneas `filter: url(#lapiz);` del CSS.
-Las fotos se muestran en grises y recuperan el color al pasar el mouse (reglas `img { ... filter: grayscale(1) ... }` e `img:hover`). Para dejarlas siempre a color, borra `filter: grayscale(1) contrast(1.05);`.
+Están al principio de `static/css/style.css`. Los del modo oscuro van justo debajo, repetidos en dos bloques: cambia ambos.
+
+| Variable | Qué pinta |
+|---|---|
+| `--papel` | el fondo |
+| `--grafito` | el texto |
+| `--grafito-fuerte` | los títulos |
+| `--tenue` | fechas, notas y los botones de arriba |
+| `--trazo` | líneas y bordes |
+
+Las fotos se muestran en grises y recuperan el color al pasar el mouse. Para dejarlas siempre a color, borra `filter: grayscale(1) contrast(1.05);` en la regla `img`.
+
+### Velocidades
+
+También al principio de `style.css`. Más alto = más lento.
+
+| Variable | Qué mide | Ahora |
+|---|---|---|
+| `--cambio-pagina` | el paso de una página a otra, de ES a EN y de claro a oscuro | `6s` |
+| `--primera-vez` | cuánto tarda en aparecer la portada cuando es lo primero que abre el lector | `2s` |
+| `--gris-a-color` | el paso de una foto de gris a color | `6.5s` |
+| `--enderezar` | lo que tarda en enderezarse una portada de álbum | `1.2s` |
+
+### Botones de idioma y de tema
+
+- **ES/EN:** el idioma actual va encerrado en un círculo punteado, que se dibuja a medida que cambia la página. Los puntos son `stroke-dasharray` en `.id-trazo` (largo del punto y separación).
+- **Claro/oscuro:** una lámpara; al tocarla se jala la cuerda. El dibujo está en `layouts/partials/lampara.html`.
+- **Qué tan tenues se ven:** `opacity: 0.6` en `.controles .idioma, .controles .boton-tema`. Al pasar el mouse suben a 1.
+
+Todo está en el bloque 4 de `style.css`; el movimiento, en `static/js/sitio.js`.
+
+### Letra a mano y subrayados
+
+- **Letra:** el texto usa una versión propia de Kalam y los títulos una de Caveat (`--letra` y `--letra-titulos`). Están en `static/fonts` y tienen cinco formas de cada letra, que se alternan solas para que no haya dos iguales seguidas. Para más o menos caos, cambia `CAOS` en `herramientas/letra-a-mano.py` y córrelo (las instrucciones están al principio del archivo).
+- **Grano de lápiz de los títulos:** es el filtro `lapiz` de `layouts/_default/baseof.html`; para quitarlo, borra las líneas `filter: url(#lapiz);` de `style.css`.
+- **Subrayados y líneas:** son dibujos guardados en variables de `style.css`: `--subrayado` (enlaces), `--subrayado-seccion` (sección actual del menú) y `--linea-lapiz` (líneas que separan).
+
+### Palabras tachadas
+
+| Tachón | Cómo se escribe |
+|---|---|
+| Una línea | `~~así~~` |
+| Dos pasadas | `<del class="doble">así</del>` |
+| Rayado | `<del class="rayado">así</del>` |
+| Garabato | `<del class="garabato">así</del>` |
+| Con la corrección encima | `<del>mal</del><ins>bien</ins>` |
+
+Son para palabras o frases cortas: lo tachado no se parte entre dos renglones. Lo tachado sigue en la página aunque no se lea, así que no sirve para ocultar algo. Ejemplos en `content/opiniones/palabras-tachadas/` (borrador); estilos en el bloque 25 de `style.css`.
 
 ### Ver los borradores
 
@@ -318,13 +445,13 @@ Autor, licencia y dominio están en `[params]` de `hugo.toml`. Detalles en la gu
 
 ## Comentarios en el código
 
-Todos los archivos del diseño tienen comentarios en español que explican qué hace cada parte. Cada uno indica en qué capítulo de la guía en PDF (*Cómo actualizar el blog*, versión 6) se trata, por ejemplo `(Guía §8, «Página de inicio»)`. El capítulo 15 del PDF trae el mapa completo de archivos.
+Todos los archivos del diseño tienen comentarios en español que explican qué hace cada parte. Cada uno indica en qué capítulo de la guía en PDF (*Cómo actualizar el blog*, versión 8) se trata, por ejemplo `(Guía §8, «Página de inicio»)`. El capítulo 15 del PDF trae el mapa completo de archivos.
 
 | Archivo | Comentario |
 |---|---|
 | `hugo.toml`, `i18n/*.toml` | `# hasta el final de la línea` |
 | `layouts/**/*.html` | `{{/* … */}}` |
-| `static/css/style.css` | `/* … */` (al principio hay un índice de 16 bloques) |
+| `static/css/style.css` | `/* … */` (al principio hay un índice de sus 25 bloques) |
 | `static/js/sitio.js` | `// …` o `/* … */` |
 
 Dentro de un comentario no escribas `*/`: ahí termina el comentario.

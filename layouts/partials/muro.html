@@ -1,0 +1,43 @@
+{{/* =====================================================================
+     muro.html: álbum en muro (Guía §6). Lo usa fotos/single.html cuando el
+     encabezado del álbum tiene  muro: 9  (tres filas de tres) o  muro: 6  (dos filas).
+     Las fotos van por páginas con botones ‹ ›; al pasar, cada una se funde con la que sigue
+     en su lugar (sitio.js «Muro», style.css bloque 13b). En el celular: dos por fila.
+       ampliar: false  (encabezado del álbum) → las fotos no se abren al tocarlas
+       ampliar: true   (o sin la línea)       → se abren en el visor con las miniaturas
+                                                de las fotos vecinas debajo
+     Arriba van el minititulo y la descripción de la PRIMERA foto de «resources:».
+       Recibe: pagina, imgs (fotos en orden), meta (datos de resources), firmar
+     ===================================================================== */}}
+{{ $p := .pagina }}{{ $meta := .meta }}{{ $firmar := .firmar }}
+{{ $por := 9 }}{{ if ne (printf "%v" $p.Params.muro) "true" }}{{ $por = int $p.Params.muro }}{{ end }}
+{{ $ampliar := ne $p.Params.ampliar false }}
+{{ $m := index $meta (lower (index .imgs 0).Name) | default dict }}
+<figure class="secuencia-bloque">
+  <figcaption class="secuencia-texto">
+    {{ with $m.title }}<span class="lamina-minititulo">{{ . }}</span>{{ end }}
+    {{ with ($m.params | default dict).descripcion }}<div class="lamina-descripcion">{{ . | markdownify }}</div>{{ end }}
+  </figcaption>
+  <div class="muro" data-por="{{ $por }}">
+    <div class="muro-fotos">
+      {{ range .imgs }}
+        {{ $mg := index $meta (lower .Name) | default dict }}
+        {{ $mp := $mg.params | default dict }}
+        {{ $o := partial "orientar.html" (dict "img" . "girar" ($mp.girar | default .Params.girar)) }}
+        {{ $vista := $o.Fill "900x600 Center" }}
+        {{ if $ampliar }}
+          {{ $limpia := $o.Fit "3000x3000" }}{{ $grande := $limpia }}
+          {{ if and $firmar (ne $mp.firma false) }}{{ $grande = partial "firma.html" $limpia }}{{ end }}
+          <a class="ampliable muro-foto" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="900" height="600" alt="{{ $mg.title }}" loading="lazy"></a>
+        {{ else }}
+          <span class="muro-foto"><img src="{{ $vista.RelPermalink }}" width="900" height="600" alt="{{ $mg.title }}" loading="lazy"></span>
+        {{ end }}
+      {{ end }}
+    </div>
+    <div class="muro-pie">
+      <button type="button" data-paso="-1" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="muro-cuenta" aria-live="polite"></span>
+      <button type="button" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</figure>

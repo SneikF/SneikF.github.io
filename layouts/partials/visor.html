@@ -37,6 +37,10 @@
   {{/* Texto de la foto ampliada (número y descripción de una secuencia de una foto):
        sitio.js lo copia aquí al abrir o cambiar de foto. */}}
   <div class="visor-texto" hidden></div>
+  {{/* Solo en los álbumes en muro: qué foto es («4 / 48») y las miniaturas de las vecinas.
+       sitio.js las llena. */}}
+  <div class="visor-cuenta"></div>
+  <div class="visor-miniaturas"></div>
   <div class="visor-lienzo">
     <img class="visor-vecino visor-vecino-izq" alt="" data-paso="-1">
     <img class="visor-principal" alt="">

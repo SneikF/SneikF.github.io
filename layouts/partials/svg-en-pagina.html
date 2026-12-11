@@ -1,0 +1,20 @@
+{{/* svg-en-pagina.html: pone un SVG con textos dentro de la página, para que use la letra y los
+     colores del blog (lo usan las portadas, partials/albumes.html, y titulo_imagen, fotos/single.html).
+     En el álbum anuario (Guía §6), si el SVG es el reloj de los meses (tiene <g class="reloj-nombres">),
+     escribe ahí los meses en el MISMO ORDEN de los cuadros: el primer bloque de «resources:» arriba
+     y los demás como las agujas del reloj. Así el reloj y los cuadros siempre coinciden.
+       Recibe: pagina (el álbum), svg (la imagen) */}}
+{{- $texto := .svg.Content | replaceRE `<\?xml[^>]*\?>` "" | replaceRE `(?s)<!--.*?-->` "" | replaceRE `<svg ` `<svg aria-hidden="true" focusable="false" ` -}}
+{{- if and .pagina.Params.anuario (in $texto `class="reloj-nombres"`) -}}
+  {{- $bloques := .pagina.Params.resources -}}
+  {{- $total := len $bloques -}}
+  {{- $nombres := "" -}}
+  {{- range $i, $r := $bloques -}}
+    {{- $rp := $r.params | default dict -}}
+    {{/* El centro es 100, 100 y los nombres van a 69 de él */}}
+    {{- $a := div (mul 2.0 math.Pi $i) $total -}}
+    {{- $nombres = printf `%s<text data-mes="%d" x="%.1f" y="%.1f">%s</text>` $nombres (int ($rp.mes | default (add $i 1))) (add 100 (mul 69 (math.Sin $a))) (sub 100 (mul 69 (math.Cos $a))) (htmlEscape ($rp.simbolo | default "")) -}}
+  {{- end -}}
+  {{- $texto = replaceRE `(?s)(<g class="reloj-nombres"[^>]*>).*?</g>` (printf "${1}%s</g>" $nombres) $texto -}}
+{{- end -}}
+{{- $texto | safeHTML -}}

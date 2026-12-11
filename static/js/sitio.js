@@ -2,10 +2,11 @@
 /* =====================================================================
    sitio.js: todo lo que se mueve en el blog (Guía §15).
    Partes (busca el título con Ctrl+F):
-     Tema            → botón ☾/☀            (partials/nav.html)
+     Tema            → lámpara claro/oscuro (partials/nav.html, lampara.html)
      Idioma          → botón ES/EN conserva la altura de la página (partials/nav.html)
      Menú flotante   → botón ☰               (partials/menu-flotante.html)
      Secuencias      → fila circular ‹ ›     (fotos/single.html, Guía §6)
+     Muro            → nueve fotos por página (partials/muro.html, Guía §6)
      Microcuentos    → hoja regada           (microcuentos/list.html, Guía §4)
      Tablero         → notas ampliadas       (partials/tablero.html, Guía §6)
      Anuario         → abre el mes actual    (partials/anuario.html, Guía §6)
@@ -21,11 +22,67 @@
      Guarda «claro» u «oscuro» en el atributo data-tema de <html>; style.css cambia los
      colores según ese atributo. La elección se recuerda en localStorage (en el navegador
      de cada visitante) y head.html la aplica antes de pintar la página. */
+  var COLORES = ['--papel', '--grafito', '--grafito-fuerte', '--tenue', '--trazo', '--codigo', '--luz'];
+  function coloresAhora() {
+    var estilo = getComputedStyle(raiz), c = {};
+    COLORES.forEach(function (v) { c[v] = estilo.getPropertyValue(v).trim(); });
+    return c;
+  }
+  /* Si el cambio de color venía de la página anterior (head.html), se suelta en el tono en
+     que va, para que el cambio nuevo empiece desde ahí y no de golpe. */
+  function soltarCambioHeredado() {
+    var heredado = raiz.getAnimations().filter(function (a) { return a.id === 'cambio-tema'; });
+    if (!heredado.length) return;
+    var c = coloresAhora();
+    raiz.style.transition = 'none';
+    COLORES.forEach(function (v) { raiz.style.setProperty(v, c[v]); });
+    heredado.forEach(function (a) { a.cancel(); });
+    coloresAhora();                 /* obliga al navegador a tomar nota de esos tonos */
+    raiz.style.transition = '';
+    coloresAhora();
+    COLORES.forEach(function (v) { raiz.style.removeProperty(v); });
+  }
+  /* Al irse a otra página a mitad del cambio (por ejemplo, al tocar también ES/EN), se guardan
+     los tonos que faltan por recorrer; head.html los sigue en la página nueva. */
+  window.addEventListener('pagehide', function () {
+    try {
+      var activas = raiz.getAnimations().filter(function (a) { return a.playState === 'running'; });
+      var falta = 0, PASOS = 24;
+      activas = activas.map(function (a) {
+        var ahora = a.currentTime || 0, fin = a.effect.getComputedTiming().endTime;
+        falta = Math.max(falta, fin - ahora);
+        return { a: a, ahora: ahora, fin: fin };
+      });
+      if (falta < 50) return;
+      var pasos = [];
+      for (var i = 0; i <= PASOS; i++) {
+        activas.forEach(function (x) { x.a.currentTime = Math.min(x.fin - 1, x.ahora + falta * i / PASOS); });
+        pasos.push(coloresAhora());
+      }
+      activas.forEach(function (x) { x.a.currentTime = x.ahora; });
+      sessionStorage.setItem('cambioTema', JSON.stringify({ pasos: pasos, falta: falta, t: Date.now() }));
+    } catch (e) {}
+  });
+  /* El cordón de la lámpara: en cada clic se jala hacia abajo, se suelta y rebota un poco.
+     JALON = cuánto baja (el dibujo mide 34 de alto) · HILO = largo del hilo en reposo */
+  var JALON = 5.5, HILO = 7.3;
+  function jalarCordon(boton) {
+    var hilo = boton.querySelector('.l-cordon path'), bola = boton.querySelector('.l-cordon circle');
+    if (!hilo || !hilo.animate) return;
+    var recorrido = [[0, 0], [JALON, 0.35], [-1.2, 0.68], [0.5, 0.86], [0, 1]];   /* [bajada, momento] */
+    function pasos(f) {
+      return recorrido.map(function (r) { return { transform: f(r[0]), offset: r[1], easing: 'ease-in-out' }; });
+    }
+    hilo.animate(pasos(function (y) { return 'scaleY(' + (1 + y / HILO) + ')'; }), 700);
+    bola.animate(pasos(function (y) { return 'translateY(' + y + 'px)'; }), 700);
+  }
   document.querySelectorAll('.boton-tema').forEach(function (boton) {
     boton.addEventListener('click', function () {
       // Si nunca se eligió, el tema actual es el del sistema operativo
       var actual = raiz.dataset.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
       var nuevo = actual === 'oscuro' ? 'claro' : 'oscuro';
+      jalarCordon(boton);
+      soltarCambioHeredado();
       raiz.dataset.tema = nuevo;
       try { localStorage.setItem('tema', nuevo); } catch (e) {}
     });
@@ -59,7 +116,7 @@
   (function restaurarPosicion() {
     var g = null;
     try { g = JSON.parse(sessionStorage.getItem(CLAVE_IDIOMA) || 'null'); sessionStorage.removeItem(CLAVE_IDIOMA); } catch (e) {}
-    if (!g || Date.now() - g.t > 10000) { raiz.classList.remove('cambiando-idioma'); return; }
+    if (!g || Date.now() - g.t > 10000) { raiz.classList.remove('cambiando-idioma', 'trazando-idioma'); return; }
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     function ir() {
       var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -81,7 +138,8 @@
        CADA_UNA = parte que tarda en aparecer cada cosa (0.5)
        MAX_ESCALONES = después de tantas, las demás aparecen junto con la última */
   var SALIDA = 0.45, ESCALON = 0.5, CADA_UNA = 0.5, MAX_ESCALONES = 12;
-  function duracionCambio() { return parseFloat(getComputedStyle(raiz).getPropertyValue('--cambio-pagina')) || 0.9; }
+  function segundos(variable) { return parseFloat(getComputedStyle(raiz).getPropertyValue(variable)) || 0.9; }
+  function duracionCambio() { return segundos('--cambio-pagina'); }
   /* Qué se considera «una cosa» que aparece: se entra en los contenedores y se toman sus
      partes (párrafos, títulos, fotos, portadas…). No se tocan las cosas que ya son
      invisibles a propósito (fotos ocultas, microcuentos, portadas ocultas). */
@@ -97,7 +155,8 @@
   (function aparecer() {
     var main = document.querySelector('body > main');
     if (!main) { raiz.classList.remove('llegando'); return; }
-    var d = duracionCambio();
+    /* La portada, si es lo primero que se abre, aparece más rápido (clase puesta en head.html) */
+    var d = raiz.classList.contains('primera-vez') ? segundos('--primera-vez') : duracionCambio();
     var partes = partesDe(main, []);
     var n = Math.min(partes.length - 1, MAX_ESCALONES) || 1;
     partes.forEach(function (el, i) {
@@ -118,11 +177,26 @@
     if (url.pathname === location.pathname && url.hash) return;      /* saltos dentro de la página */
     if (/\.(jpe?g|png|svg|pdf|xml)$/i.test(url.pathname)) return;     /* archivos */
     e.preventDefault();
+    if (a.matches('.idioma') && !raiz.classList.contains('saliendo')) {
+      /* El trazo a lápiz del idioma (style.css «Idioma»). Si aún se estaba dibujando, se
+         borra desde donde iba. */
+      document.querySelectorAll('.id-actual .id-mascara').forEach(function (p) { p.style.strokeDashoffset = getComputedStyle(p).strokeDashoffset; });
+      raiz.classList.remove('trazando-idioma');
+      raiz.classList.add('saliendo-idioma');
+    }
     raiz.classList.add('saliendo');
     setTimeout(function () { location.href = url.href; }, duracionCambio() * SALIDA * 1000);
   });
   /* Al volver con «Atrás», la página puede venir de la memoria del navegador: se muestra */
-  window.addEventListener('pageshow', function (e) { if (e.persisted) raiz.classList.remove('saliendo', 'llegando'); });
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    raiz.classList.remove('saliendo', 'llegando', 'saliendo-idioma');
+    document.querySelectorAll('.id-actual .id-mascara').forEach(function (p) { p.style.strokeDashoffset = ''; });
+  });
+  /* Cuando el trazo del idioma ya se cerró, se quita la clase para que no se repita */
+  if (raiz.classList.contains('trazando-idioma')) {
+    setTimeout(function () { raiz.classList.remove('trazando-idioma'); }, duracionCambio() * (1 + SALIDA) * 1000);
+  }
 
   /* ---------- Menú flotante (aparece al bajar) ----------
      Cuando bajas más que la altura de la barra superior, el body recibe la clase
@@ -204,6 +278,82 @@
     botones.forEach(function (b) {
       b.addEventListener('click', function () { avanzar(Number(b.dataset.paso)); });
     });
+  });
+
+  /* ---------- Muro: nueve (o seis) fotos por página ----------
+     Las fotos de todas las páginas comparten los mismos lugares de la cuadrícula. Al pasar de
+     página, la foto nueva aparece encima de la anterior, en su sitio, una tras otra.
+       FUNDIDO = lo que tarda cada foto en ms (igual que en style.css, bloque 13b)
+       ESCALA  = ms entre una foto y la siguiente */
+  document.querySelectorAll('.muro').forEach(function (muro) {
+    var FUNDIDO = 1600, ESCALA = 110;
+    var rejilla = muro.querySelector('.muro-fotos'), cuenta = muro.querySelector('.muro-cuenta');
+    var fotos = Array.prototype.slice.call(rejilla.children);
+    var celular = matchMedia('(max-width: 48rem)');
+    var por, pagina = 0, capa = 1, actuales = [], relojes = [];
+    function paginas() { return Math.ceil(fotos.length / por); }
+    function quitar(f) { f.classList.remove('puesta', 'visible'); f.style.zIndex = ''; }
+    function cargar(p) {   /* deja listas las fotos de una página, antes de que se pidan */
+      fotos.slice(p * por, p * por + por).forEach(function (f) { f.querySelector('img').loading = 'eager'; });
+    }
+    function cambiar(lugar, nueva) {
+      var vieja = actuales[lugar];
+      if (vieja === nueva) return;
+      actuales[lugar] = nueva;
+      if (nueva) {
+        quitar(nueva);
+        nueva.style.zIndex = ++capa;
+        nueva.classList.add('puesta');
+        void nueva.offsetWidth;           /* empieza invisible y de ahí se funde */
+        nueva.classList.add('visible');
+      } else if (vieja) vieja.classList.remove('visible');
+      setTimeout(function () {            /* ya tapadas, se quitan las que quedaron debajo */
+        fotos.forEach(function (f, i) { if (i % por === lugar && f !== actuales[lugar]) quitar(f); });
+      }, FUNDIDO + 50);
+    }
+    function ir(p) {
+      var n = paginas();
+      pagina = (p + n) % n;               /* después de la última vuelve la primera */
+      cuenta.textContent = (pagina + 1) + ' / ' + n;
+      relojes.forEach(clearTimeout); relojes = [];
+      cargar(pagina);
+      for (var j = 0; j < por; j++) (function (j, pedida) {
+        relojes.push(setTimeout(function () {
+          var nueva = fotos[pedida * por + j] || null;
+          var lista = nueva ? nueva.querySelector('img').decode().catch(function () {}) : Promise.resolve();
+          lista.then(function () { if (pagina === pedida) cambiar(j, nueva); });
+        }, j * ESCALA));
+      })(j, pagina);
+      cargar((pagina + 1) % n); cargar((pagina - 1 + n) % n);
+    }
+    function armar() {
+      var primera = por ? pagina * por : 0;   /* al girar el celular se sigue en las mismas fotos */
+      por = celular.matches ? 6 : Number(muro.dataset.por) || 9;
+      var columnas = celular.matches ? 2 : 3;
+      relojes.forEach(clearTimeout);
+      rejilla.querySelectorAll('.muro-hueco').forEach(function (h) { h.remove(); });
+      function ubicar(el, i) { el.style.gridArea = (Math.floor(i / columnas) + 1) + ' / ' + (i % columnas + 1); }
+      fotos.forEach(function (f, i) { quitar(f); ubicar(f, i % por); });
+      for (var i = 0; i < por; i++) {       /* guardan el espacio cuando la última página no se llena */
+        var h = document.createElement('span');
+        h.className = 'muro-hueco'; h.setAttribute('aria-hidden', 'true');
+        ubicar(h, i); rejilla.appendChild(h);
+      }
+      pagina = Math.floor(primera / por);
+      actuales = fotos.slice(pagina * por, pagina * por + por);
+      actuales.forEach(function (f) { f.classList.add('puesta', 'visible'); });
+      cuenta.textContent = (pagina + 1) + ' / ' + paginas();
+      cargar((pagina + 1) % paginas());
+      muro.querySelector('.muro-pie').hidden = paginas() < 2;
+    }
+    muro.classList.add('activo');
+    armar();
+    celular.addEventListener('change', armar);
+    muro.querySelectorAll('[data-paso]').forEach(function (b) {
+      b.addEventListener('click', function () { ir(pagina + Number(b.dataset.paso)); });
+    });
+    /* Lo usa el visor al cerrarse: deja el muro en la página de la última foto vista */
+    muro.mostrarFoto = function (i) { var p = Math.floor(i / por); if (p !== pagina) ir(p); };
   });
 
   /* ---------- Microcuentos regados ----------
@@ -305,6 +455,15 @@
      con Tab y el enlace a la foto grande para el visor. Las demás quedan cerradas.
      Va antes del visor para que este encuentre ese enlace. */
   var mesHoy = new Date().getMonth() + 1;   /* 1 = enero … 12 = diciembre */
+  /* Reloj de los meses (portada y título del Anuario): los meses están desordenados, así que la
+     aguja gira hasta donde esté escrito el de hoy (x, y de su <text>; el centro es 100, 100) */
+  document.querySelectorAll('.reloj-meses').forEach(function (reloj) {
+    var aguja = reloj.querySelector('.aguja-mes'), nombre = reloj.querySelector('[data-mes="' + mesHoy + '"]');
+    if (!aguja || !nombre) return;
+    var x = nombre.getAttribute('x') - 100, y = 100 - nombre.getAttribute('y');
+    aguja.style.transform = 'rotate(' + Math.round(Math.atan2(x, y) * 180 / Math.PI) + 'deg)';
+    nombre.classList.add('mes-de-hoy');
+  });
   document.querySelectorAll('.anuario-casilla[data-mes="' + mesHoy + '"]').forEach(function (casilla) {
     casilla.classList.add('mes-actual');
     casilla.tabIndex = 0;
@@ -337,7 +496,8 @@
   // Abre (o cambia) la foto del visor. a = el enlace de la foto; conZoom = abrir ya acercada.
   // Si la foto es de una secuencia, se navega solo entre las fotos de esa secuencia.
   function abrir(a, conZoom) {
-    var sec = a.closest('.secuencia');
+    var sec = a.closest('.secuencia, .muro'), muro = a.closest('.muro');
+    if (muro && !visor.hidden) fundirFoto();
     grupo = sec ? Array.prototype.slice.call(sec.querySelectorAll('a.ampliable')) : enlaces;
     indice = grupo.indexOf(a);
     var img = a.querySelector('img');
@@ -361,7 +521,10 @@
     visor.classList.toggle('una-sola', grupo.length < 2);
     /* En una secuencia se ven también la foto anterior y la siguiente, a los lados.
        En la secuencia de una foto (clase «una») solo se ve la foto abierta. */
-    var conVecinos = !!sec && !sec.classList.contains('una');
+    var conVecinos = !!sec && !muro && !sec.classList.contains('una');
+    /* En un muro, las miniaturas de las fotos vecinas van abajo */
+    visor.classList.toggle('modo-miniaturas', !!muro);
+    if (muro) ponerMiniaturas();
     visor.classList.toggle('modo-secuencia', conVecinos);
     if (conVecinos) {
       var n = grupo.length;
@@ -373,6 +536,34 @@
       visor.hidden = false;
       document.body.style.overflow = 'hidden';
       visor.querySelector('[data-accion="cerrar"]').focus();
+    }
+  }
+  // Muro: al pasar de foto, la anterior se desvanece encima de la nueva cuando esta ya cargó
+  function fundirFoto() {
+    lienzo.querySelectorAll('.visor-fantasma').forEach(function (v) { v.remove(); });
+    if (zoom > 100 || !foto.animate) return;
+    var r = foto.getBoundingClientRect(), f = new Image();
+    f.src = foto.src; f.alt = ''; f.className = 'visor-fantasma';
+    f.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    lienzo.appendChild(f);
+    setTimeout(function () {
+      foto.decode().catch(function () {}).then(function () {
+        f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, easing: 'ease-in-out', fill: 'forwards' }).onfinish = function () { f.remove(); };
+      });
+    }, 0);
+  }
+  // Muro: «4 / 48» y las miniaturas de las fotos vecinas (4 a cada lado; 2 en el celular)
+  function ponerMiniaturas() {
+    var caja = visor.querySelector('.visor-miniaturas'), n = grupo.length;
+    var lado = Math.min(window.innerWidth < 768 ? 2 : 4, Math.floor((n - 1) / 2));
+    visor.querySelector('.visor-cuenta').textContent = (indice + 1) + ' / ' + n;
+    caja.textContent = '';
+    for (var k = -lado; k <= lado; k++) {
+      var i = (indice + k + n) % n, b = document.createElement('button'), im = new Image();
+      b.type = 'button'; b.dataset.indice = i; b.setAttribute('aria-label', (i + 1) + ' / ' + n);
+      if (!k) { b.className = 'actual'; b.setAttribute('aria-current', 'true'); }
+      im.src = grupo[i].querySelector('img').src; im.alt = '';
+      b.appendChild(im); caja.appendChild(b);
     }
   }
   // Pone una foto lateral (anterior o siguiente) o la esconde si no hay
@@ -390,7 +581,10 @@
     visor.hidden = true;
     pararZoom(); ponerZoom(100);
     foto.removeAttribute('src');
-    visor.classList.remove('modo-secuencia');
+    var muro = grupo[indice] && grupo[indice].closest('.muro');
+    if (muro && muro.mostrarFoto) muro.mostrarFoto(indice);
+    lienzo.querySelectorAll('.visor-fantasma').forEach(function (v) { v.remove(); });
+    visor.classList.remove('modo-secuencia', 'modo-miniaturas');
     document.body.style.overflow = '';
     if (ultimoFoco) ultimoFoco.focus();
   }
@@ -506,7 +700,8 @@
       el.addEventListener('mouseenter', function () { if (el.style.transition) el.style.transition = ''; });
     }
     requestAnimationFrame(function () {
-      var haciaColor = el.matches(':hover');
+      /* en un muro, la foto ampliada pasa sola a color */
+      var haciaColor = el.matches(':hover') || (el === foto && visor.classList.contains('modo-miniaturas'));
       var falta = haciaColor ? gris : 1 - gris;   /* lo que le queda por recorrer */
       el.style.transition = 'filter ' + Math.max(0.05, falta * dur) + 's linear';
       el.style.filter = '';                       /* la regla de style.css decide el destino */
@@ -547,6 +742,8 @@
       else if (accion === 'siguiente') mover(1);
     } else if (e.target === foto) {
       if (!foto.dataset.arrastrada) alternarZoom(e);
+    } else if (e.target.closest('[data-indice]')) {
+      abrir(grupo[Number(e.target.closest('[data-indice]').dataset.indice)], false);   /* miniatura */
     } else if (e.target.classList.contains('visor-vecino')) {
       mover(Number(e.target.dataset.paso));   /* clic en una foto de los lados */
     } else if (e.target === lienzo) {

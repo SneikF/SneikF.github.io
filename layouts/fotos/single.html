@@ -5,6 +5,7 @@
                                    cada una dibujada por partials/lamina.html
        secuencia: true           → descripción arriba y una fila circular de fotos
                                    con botones ‹ › (como la Montaña)
+       muro: 9                   → nueve fotos por página, en tres filas (partials/muro.html)
        anuario: true             → cuadrícula de criaturas que se corren como ventanas
                                    y dejan ver una foto debajo (partials/anuario.html)
        tablero: true             → fotos clavadas en un corcho de detective, con una
@@ -27,7 +28,7 @@
     {{ if $timg }}
       <h1 class="titulo-imagen{{ if eq (lower (.Params.portada_forma | default "")) "circulo" }} circulo{{ end }}"><span class="solo-lectores">{{ .Title }}</span>
         {{- if and (eq $timg.MediaType.SubType "svg") (in $timg.Content "<text") -}}
-          {{ $timg.Content | replaceRE `<\?xml[^>]*\?>` "" | replaceRE `(?s)<!--.*?-->` "" | replaceRE `<svg ` `<svg aria-hidden="true" focusable="false" ` | safeHTML }}
+          {{ partial "svg-en-pagina.html" (dict "pagina" . "svg" $timg) }}
         {{- else -}}
           <img src="{{ $timg.RelPermalink }}" alt="">
         {{- end -}}
@@ -35,7 +36,8 @@
     {{ else }}
       <h1>{{ .Title }}</h1>
     {{ end }}
-    {{ if not .Date.IsZero }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></p>{{ end }}
+    {{/* ocultar_fecha: true  en el encabezado del álbum → sin fecha (así está el Anuario) */}}
+    {{ if not (or .Date.IsZero .Params.ocultar_fecha) }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></p>{{ end }}
   </header>
 
   {{/* Texto del álbum (lo que escribas debajo del encabezado del index.md) */}}
@@ -86,13 +88,21 @@
   {{ range sort $conClave "k" }}{{ $ordenadas = $ordenadas | append .img }}{{ end }}
   {{ with $ordenadas }}{{ $imgs = . }}{{ end }}
   {{/* .laminas es más ancho que la columna de texto (style.css: .laminas) */}}
-  <div class="laminas">
+  {{/* espacio: 1.5  en el encabezado del álbum → espacio entre sus textos y sus fotos (Guía §9, «Espacios»):
+       1 = normal, 2 = el doble, 0.5 = la mitad. Sin la línea: en la versión en inglés, el del
+       español; si tampoco hay, --espacio de style.css. */}}
+  {{ $espacio := .Params.espacio }}
+  {{ if eq $espacio nil }}{{ range .AllTranslations }}{{ if and (eq $espacio nil) (ne .Params.espacio nil) }}{{ $espacio = .Params.espacio }}{{ end }}{{ end }}{{ end }}
+  <div class="laminas"{{ if ne $espacio nil }} style="--espacio: {{ float $espacio }}"{{ end }}>
   {{ if .Params.anuario }}
     {{/* Anuario: criaturas sobre fotos (Guía §6, «Álbum anuario») */}}
     {{ partial "anuario.html" . }}
   {{ else if .Params.tablero }}
     {{/* Tablero de detective (Guía §6, «Álbum tablero de detective») */}}
     {{ partial "tablero.html" . }}
+  {{ else if .Params.muro }}
+    {{/* Muro: nueve (o seis) fotos por página (Guía §6, «Álbum en muro») */}}
+    {{ with $imgs }}{{ partial "muro.html" (dict "pagina" $ "imgs" . "meta" $meta "firmar" $firmarAlbum) }}{{ end }}
   {{ else if .Params.secuencia }}
     {{/* Secuencia: la descripción arriba y debajo una fila de tres fotos con botones ‹ ›.
          Con › entra una foto nueva por la derecha y se conservan las dos anteriores.

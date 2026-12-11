@@ -46,6 +46,7 @@
 {{ end }}
 <div class="albumes">
   {{ range $orden }}
+    {{ $album := . }}
     {{ $imgs := .Resources.ByType "image" }}
     {{/* Portada: una imagen llamada portada.svg, portada.jpg, portada.png… (o
          portada-algo.*). Si hay un portada.svg, manda sobre las demás. Si no hay ninguna,
@@ -86,7 +87,7 @@
                Si tiene textos (<text>), va dentro de la página para que use la letra del blog
                (font-family="Caveat"); si no, como imagen. */}}
           {{ if in .Content "<text" }}
-            {{ .Content | replaceRE `<\?xml[^>]*\?>` "" | replaceRE `(?s)<!--.*?-->` "" | replaceRE `<svg ` `<svg class="portada-svg" aria-hidden="true" focusable="false" ` | safeHTML }}
+            {{ partial "svg-en-pagina.html" (dict "pagina" $album "svg" .) }}
           {{ else }}
             <img src="{{ .RelPermalink }}" alt="" loading="lazy">
           {{ end }}

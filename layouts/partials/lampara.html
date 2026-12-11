@@ -1,0 +1,9 @@
+{{/* lampara.html: el dibujo del botón de tema, una lámpara con cordón. Lo usa nav.html.
+     Modo claro = encendida (con rayos); modo oscuro = apagada. Al hacer clic el cordón se
+     jala y vuelve a su sitio (sitio.js, «Tema»); el tamaño y los colores están en style.css
+     («Lámpara»). */}}
+<svg class="lampara" viewBox="0 0 24 34" aria-hidden="true" focusable="false">
+  <path d="M12 1V4.5M9 4.5H15L21.5 14.5H2.5ZM8.8 14.5A3.2 3.2 0 0 0 15.2 14.5"/>
+  <path class="l-luz" d="M6.4 18.5L4.4 22M17.6 18.5L19.6 22"/>
+  <g class="l-cordon"><path d="M12 17.7V25"/><circle cx="12" cy="26.6" r="1.8"/></g>
+</svg>
