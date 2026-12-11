@@ -1,16 +1,17 @@
 {{/* Pie de página (Guía §10, «Pie de página»).
-     Autor y licencia: [params] en hugo.toml · enlace de la licencia: licenciaURL por idioma.
+     Autor, perfil (a dónde lleva tu nombre) y licencia: [params] en hugo.toml · enlace de la licencia: licenciaURL por idioma.
      Frases «Contenido bajo», «Hecho con», «alojado en»: i18n/es.toml y en.toml.
-     Estilo: footer.sitio en style.css. */}}
+     Va en una sola línea (en el celular, en las que necesite) y más abajo del final de la página:
+     solo se ve si se sigue bajando (--bajar-pie, style.css, bloque 1). Estilo: footer.sitio. */}}
 <footer class="sitio columna">
   <p>
     {{/* now.Year = el año en que se publica el sitio */}}
-    © {{ now.Year }} {{ site.Params.autor }} ·
+    © {{ now.Year }} {{ with site.Params.perfil }}<a href="{{ . }}" rel="me">{{ site.Params.autor }}</a>{{ else }}{{ site.Params.autor }}{{ end }} ·
     {{ i18n "licenciaTexto" }} <a href="{{ site.Params.licenciaURL }}" rel="license">{{ site.Params.licencia }}</a> ·
     {{/* Página que explica cómo dar crédito (content/como-citar.md) */}}
     {{ with site.GetPage "/como-citar" }}<a href="{{ .RelPermalink }}">{{ i18n "comoCitar" }}</a> ·{{ end }}
     {{/* RSS: lista de entradas para lectores de noticias (index.xml lo genera Hugo) */}}
-    <a href="{{ "index.xml" | relLangURL }}">RSS</a>
+    <a href="{{ "index.xml" | relLangURL }}">RSS</a> ·
+    {{ i18n "hecho" }} <a href="https://gohugo.io">Hugo</a> · {{ i18n "alojado" }} <a href="https://pages.github.com">GitHub Pages</a>
   </p>
-  <p class="tenue">{{ i18n "hecho" }} <a href="https://gohugo.io">Hugo</a> · {{ i18n "alojado" }} <a href="https://pages.github.com">GitHub Pages</a></p>
 </footer>

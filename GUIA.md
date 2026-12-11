@@ -326,6 +326,12 @@ notas:
 
 Ejemplo: `content/fotos/maquinas-y-sombras/` (borrador). Plantilla: `layouts/partials/tablero.html`; apariencia: bloque 24 de `style.css`; notas ampliadas: parte «Tablero» de `static/js/sitio.js`. Detalles en la guía PDF, §6.
 
+### Pie de página
+
+Va en una sola línea y no se ve al llegar al final: hay que seguir bajando. Cuánto más, lo dice `--bajar-pie: 60vh`, al principio de `static/css/style.css` (`100vh` lo aleja más; `0vh` lo deja justo al final). Su tamaño es `font-size: 1.2rem` en `footer.sitio`.
+
+Tu nombre lleva a la dirección de `perfil` en `hugo.toml`.
+
 ### Espacio entre el texto y las fotos
 
 Cada álbum tiene su propio espacio. En el encabezado de su `index.md`, escribe una línea con el número que quieras:

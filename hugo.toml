@@ -22,6 +22,8 @@ ignoreFiles = ['cuentos/ejemplo(\.en)?\.md$', 'opiniones/ejemplo(\.en)?\.md$']
 # (layouts/partials/footer.html).
 [params]
   autor = 'Esneider Sierra'
+  # A dónde lleva tu nombre en el pie de página (borra la línea para que no sea un enlace)
+  perfil = "https://github.com/SneikF"
   licencia = 'CC BY-SA 4.0'
   # Dirección que aparece en la firma de las fotos (partials/firma.html)
   dominio = 'sneikf.github.io'

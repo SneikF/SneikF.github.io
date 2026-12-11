@@ -63,6 +63,7 @@
   /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas,
      estampillas ocultas, microcuentos): lo mismo que cada cosa al abrir una página */
   --aparecer-oculto: calc(var(--cambio-pagina) * 0.5);
+  --bajar-pie: 60vh;   /* cuánto hay que seguir bajando, después del final, para ver el pie de página (60vh = 60 % del alto de la ventana; 0vh = justo al final) */
   --espacio: 1;   /* espacio entre los textos y las fotos de los álbumes que no tienen  espacio: …  en su encabezado (1 = normal, 2 = el doble, 0.5 = la mitad) */
   --luz: 1;   /* rayos de la lámpara del botón de tema: 1 = encendida, 0 = apagada */
   color-scheme: light;
@@ -151,9 +152,9 @@ body {
 .columna { max-width: var(--ancho); margin: 0 auto; padding: 0 1.5rem; }
 /* Mientras la página llega a la altura de la anterior (cambio de idioma), no se muestra */
 html.cambiando-idioma body { visibility: hidden; }
-/* Pie de página siempre al fondo de la ventana, aunque la página tenga poco contenido:
-   la página es una columna del alto de la ventana y el contenido (main) crece para llenar
-   el espacio que sobre. (width: 100% mantiene centrados la cabecera, el contenido y el pie.) */
+/* El pie de página no se ve al llegar al final: hay que seguir bajando (--bajar-pie, bloque 1).
+   En una página corta queda siempre fuera de la ventana (min-height de main).
+   (width: 100% mantiene centrados la cabecera, el contenido y el pie.) */
 body { min-height: 100vh; display: flex; flex-direction: column; }
 /* La página nunca se corre hacia los lados. Varias piezas salen a propósito de la columna
    de texto (títulos que sobresalen a la izquierda, portadas de Fotos inclinadas y que
@@ -162,8 +163,8 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
    se recorta en vez de abrir un desplazamiento horizontal. (Guía §9, «Otros ajustes».) */
 html, body { overflow-x: clip; }
 body > header.sitio, body > main, body > footer.sitio { width: 100%; }
-body > main { flex: 1 0 auto; }
-main.columna { padding-top: 3rem; padding-bottom: 1rem; }
+body > main { flex: 1 0 auto; min-height: calc(100vh + var(--bajar-pie) / 2); }
+main.columna { padding-top: 3rem; padding-bottom: calc(1rem + var(--bajar-pie)); }
 
 /* Enlaces: subrayados a lápiz. 0.33em = qué tan cerca de la letra va el trazo (más alto = más
    arriba). Cada enlace empieza en otra parte del trazo (--desde), para que no salgan iguales.
@@ -821,6 +822,7 @@ figure.secuencia-bloque { margin: 0; }
 /* Sin flechas cuando no hay a dónde pasar: una sola foto, o un álbum sin  pasar_fotos: true */
 .visor.una-sola .visor-flecha { display: none; }
 /* Pie de página (partials/footer.html) */
+footer.sitio { max-width: none; padding: 0 1.5rem 0.4rem; text-align: center; font-size: 1.2rem; color: var(--tenue); }   /* toda en una línea y en gris; font-size = su tamaño */
 footer.sitio a { color: var(--tenue); }
 
 /* ---------- 16. Pantallas pequeñas (celular: menos de 40rem ≈ 640 px) ---------- */
