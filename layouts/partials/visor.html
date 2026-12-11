@@ -2,7 +2,13 @@
 {{/* (Guía §6, «El visor»). Está oculto (hidden) hasta que sitio.js lo abre.
      Cada botón lleva data-accion="…", que sitio.js lee para saber qué hacer.
      Teclado: Esc cierra, ← → cambian de foto, + − acercan, f pantalla completa. */}}
-<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="{{ i18n "visor" }}" hidden>
+{{/* Pasar de una foto a otra sin cerrar el visor: solo donde tú lo permitas, con
+       pasar_fotos: true  en el encabezado del álbum (o de la entrada). Sin la línea no hay
+     flechas, ni fotos vecinas, ni ← → del teclado. La versión en inglés usa lo del español,
+     a menos que tenga su propia línea. sitio.js lo lee en data-pasar. */}}
+{{ $pasar := .Params.pasar_fotos }}
+{{ if eq $pasar nil }}{{ range .AllTranslations }}{{ if and (eq $pasar nil) (ne .Params.pasar_fotos nil) }}{{ $pasar = .Params.pasar_fotos }}{{ end }}{{ end }}{{ end }}
+<div class="visor" id="visor"{{ if eq $pasar true }} data-pasar{{ end }} role="dialog" aria-modal="true" aria-label="{{ i18n "visor" }}" hidden>
   {{/* Barra de la esquina superior derecha: descargar, alejar, acercar, pantalla completa y cerrar.
        «Descargar» baja la foto abierta CON tu firma (sitio.js le pone la dirección); en el
        visor se ve sin firma. */}}
@@ -25,15 +31,14 @@
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
     </button>
   </div>
-  {{/* Flechas ‹ › a los lados: pasan a la foto anterior o siguiente (dan la vuelta) */}}
+  {{/* Flechas ‹ › a los lados: pasan a la foto anterior o siguiente (dan la vuelta).
+       Solo se ven con  pasar_fotos: true  (arriba) */}}
   <button type="button" class="visor-flecha visor-anterior" data-accion="anterior" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}">
     <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
   </button>
   <button type="button" class="visor-flecha visor-siguiente" data-accion="siguiente" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}">
     <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>
   </button>
-  {{/* El lienzo: la foto principal al centro. En las secuencias también se ven las
-       vecinas a los lados (clase «modo-secuencia», regla .visor-vecino en style.css). */}}
   {{/* Texto de la foto ampliada (número y descripción de una secuencia de una foto):
        sitio.js lo copia aquí al abrir o cambiar de foto. */}}
   <div class="visor-texto" hidden></div>
@@ -41,9 +46,8 @@
        sitio.js las llena. */}}
   <div class="visor-cuenta"></div>
   <div class="visor-miniaturas"></div>
+  {{/* El lienzo: la foto abierta, al centro */}}
   <div class="visor-lienzo">
-    <img class="visor-vecino visor-vecino-izq" alt="" data-paso="-1">
     <img class="visor-principal" alt="">
-    <img class="visor-vecino visor-vecino-der" alt="" data-paso="1">
   </div>
 </div>

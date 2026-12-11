@@ -4,8 +4,8 @@ date: 2026-08-21
 draft: false
 secuencia: true
 nota_secuencia: false
-# Photos do not enlarge. With  ampliar: true  they open large with their neighbours at the sides.
-ampliar: false
+# ampliar: true = a click enlarges the whole row; false = it does not enlarge.
+ampliar: true
 # No signature on enlarged and downloaded photos
 firma: false
 resources:

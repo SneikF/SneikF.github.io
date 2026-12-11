@@ -131,11 +131,12 @@ html { scrollbar-color: var(--trazo) var(--papel); }   /* la barra de desplazami
 .filtros { position: absolute; width: 0; height: 0; }
 
 /* Letra del texto: tamaño, grosor y separación (Guía §9, «Letras» y «Tamaños») */
+/* Grano de papel: lo usan la página y la fila de fotos ampliada (bloque 13) */
+:root { --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"); }
 body {
   margin: 0;
   background-color: var(--papel);
-  /* grano de papel */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+  background-image: var(--grano);
   color: var(--grafito);
   font-family: var(--letra);
   font-size: 1.3rem;
@@ -589,11 +590,13 @@ p.lamina-nota { margin: 0.1rem 0 0.4rem; }
    Fotos visibles a la vez: en .secuencia-foto, el 3 de «/ 3» y el 2 de «2 *» (huecos = fotos − 1).
    Para 4: calc((100% - 3 * var(--hueco)) / 4)   (Guía §9, «Secuencias»). */
 figure.secuencia-bloque { margin: 0; }
-/* La fila de fotos tiene una franja propia del alto de la ventana (100vh), con las fotos al
-   centro: al llegar a ellas solo se ven las imágenes; subiendo aparecen el título y la
-   descripción, y bajando el pie de página. Bájalo (por ejemplo, 70vh) para menos espacio. */
-.secuencia-bloque .secuencia { min-height: 100vh; }
-/* En un álbum en secuencia, el espacio de arriba ya lo da el bloque centrado */
+/* Aire de la fila de fotos, arriba y abajo. Con  espacio: 1  las fotos quedan solas en la ventana
+   (al llegar a ellas no se ven ni la descripción ni el pie de página); con  espacio: 0.5  el aire
+   es la mitad, con 2 el doble y con 0 la descripción queda pegada a las fotos.
+   32vh = 32 % del alto de la ventana; 12vh en la secuencia de una foto, que es más alta. */
+.secuencia-bloque .secuencia { --aire: 32vh; padding: calc(var(--aire) * var(--espacio)) 0; }
+.secuencia-bloque .secuencia.una { --aire: 12vh; }
+/* En un álbum en secuencia, el espacio de abajo ya lo da el aire de la fila */
 .laminas:has(> .secuencia-bloque) { margin-top: calc(3rem * var(--espacio)); margin-bottom: 0; }
 .secuencia-texto { display: flex; flex-direction: column; gap: 0.3rem; max-width: 40rem; margin: 0 0 calc(1.6rem * var(--espacio)); text-align: left; }
 .secuencia { display: flex; align-items: center; gap: 0.8rem; }
@@ -611,10 +614,32 @@ figure.secuencia-bloque { margin: 0; }
 .secuencia-boton:hover:not(:disabled) { color: var(--grafito-fuerte); }
 /* Toda la fila pasa a color a la vez, no foto por foto: con el mouse sobre cualquier foto (o entre
    ellas) y también sobre los botones ‹ ›, para que la foto que entra no llegue en gris */
-.secuencia-ventana:hover img, .secuencia-ventana:focus-within img, .secuencia:has(.secuencia-boton:hover) img { filter: none; }
+.secuencia-ventana:hover img, .secuencia-ventana:has(:focus-visible) img, .secuencia:has(.secuencia-boton:hover) img { filter: none; }
 .secuencia-boton svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .secuencia:not(.activa) .secuencia-boton { display: none; }
 @media (max-width: 48rem) { .secuencia-foto { flex-basis: 100%; } }
+/* Fila ampliada (al tocar una foto; sitio.js «Secuencias»): la misma fila de tres fotos, sobre el
+   mismo papel, a todo el ancho de la ventana. El color, las flechas y el movimiento son los de
+   siempre. padding: 0 1.2rem = margen a los lados. Las flechas solo salen con  pasar_fotos: true. */
+.secuencia-bloque .secuencia.ampliada {
+  position: fixed; inset: 0; z-index: 100; padding: 0 1.2rem;
+  background-color: var(--papel); background-image: var(--grano);
+}
+.secuencia.ampliada .ampliable { cursor: zoom-out; }
+.secuencia.ampliada:not(.con-flechas) .secuencia-boton { display: none; }
+.laminas:has(.secuencia.ampliada) { transform: none; margin-left: calc(50% - min(92vw, 64rem) / 2); }   /* en el mismo lugar, pero sin transform: si no, la fila no podría ocupar toda la ventana */
+.secuencia-cerrar { display: none; }
+.secuencia.ampliada .secuencia-cerrar {
+  display: grid; place-items: center; position: absolute; top: 0.6rem; right: 0.6rem; width: 3.4rem; height: 3.4rem;
+  background: none; border: 0; color: var(--tenue); cursor: pointer;
+}
+.secuencia-cerrar:hover { color: var(--grafito-fuerte); }
+.secuencia-cerrar svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+@media (max-width: 48rem) {   /* celular: la foto a todo el ancho y las flechas debajo */
+  .secuencia-bloque .secuencia.ampliada { padding: 0; }
+  .secuencia.ampliada .secuencia-boton { position: absolute; top: calc(50% + 33.4vw + 0.8rem); left: calc(50% - 4rem); }
+  .secuencia.ampliada .secuencia-boton[data-paso="1"] { left: auto; right: calc(50% - 4rem); }
+}
 /* Secuencia de una foto a la vez (secuencia: "una", Guía §6):
    cada «diapositiva» lleva la foto entera y su texto debajo; se mueven juntos.
    height: 68vh = alto de la foto (68% de la ventana); el texto va centrado debajo. */
@@ -642,7 +667,7 @@ figure.secuencia-bloque { margin: 0; }
 .muro-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Todo el muro pasa a color a la vez, no foto por foto: con el mouse sobre cualquier foto (o entre
    ellas) y también sobre los botones ‹ ›, para que al cambiar de página no vuelva al gris */
-.muro-fotos:hover img, .muro-fotos:focus-within img, .muro:has(.muro-pie button:hover) .muro-foto img { filter: none; }
+.muro-fotos:hover img, .muro-fotos:has(:focus-visible) img, .muro:has(.muro-pie button:hover) .muro-foto img { filter: none; }
 /* Con JavaScript: las fotos de todas las páginas comparten los mismos lugares y solo se ven las
    de la página actual. 1.6s = lo que tarda una foto en fundirse con la siguiente (si lo
    cambias, cambia también FUNDIDO en sitio.js). */
@@ -729,22 +754,6 @@ figure.secuencia-bloque { margin: 0; }
 .visor { position: fixed; inset: 0; z-index: 100; background: rgba(24, 24, 24, 0.95); }
 .visor-lienzo { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
 .visor-lienzo img { max-width: 94vw; max-height: 94vh; cursor: zoom-in; }
-.visor-vecino { display: none; }
-/* Secuencia: foto grande al centro, la anterior y la siguiente a los lados */
-.visor.modo-secuencia .visor-lienzo { display: flex; align-items: center; justify-content: center; gap: 1.5vw; padding: 0 5.5rem; }
-.visor.modo-secuencia .visor-principal { max-width: 58vw; max-height: 84vh; }
-.visor.modo-secuencia .visor-vecino {
-  display: block; width: 14vw; max-height: 40vh; object-fit: cover; flex: 0 0 auto;
-  opacity: 0.45; cursor: pointer; transition: opacity 0.3s ease;
-}
-.visor.modo-secuencia .visor-vecino:hover { opacity: 0.9; }
-.visor.modo-secuencia.ampliado .visor-vecino { display: none; }
-.visor.modo-secuencia.ampliado .visor-lienzo { display: flex; padding: 0; }
-@media (max-width: 48rem) {
-  .visor.modo-secuencia .visor-lienzo { padding: 0 3.6rem; }
-  .visor.modo-secuencia .visor-vecino { display: none; }
-  .visor.modo-secuencia .visor-principal { max-width: 94vw; }
-}
 /* Muro (Guía §6): la foto sola y a color, qué foto es arriba y las miniaturas de las vecinas abajo */
 .visor-cuenta, .visor-miniaturas { display: none; }
 .visor.modo-miniaturas .visor-principal { max-width: 86vw; max-height: calc(100vh - 12rem); filter: none; }
@@ -793,9 +802,7 @@ figure.secuencia-bloque { margin: 0; }
    .visor:has(.visor-principal:hover) .visor-texto { color: #fff; } */
 .visor-texto .lamina-descripcion p { margin: 0.2rem 0 0; }
 .visor.con-texto .visor-principal { max-height: 70vh; }
-.visor.con-texto.modo-secuencia .visor-principal { max-height: 66vh; }
 .visor.con-texto .visor-lienzo { padding-bottom: 7rem; }
-.visor.con-texto.modo-secuencia .visor-lienzo { padding-bottom: 7rem; }
 .visor.ampliado .visor-texto { display: none; }
 /* «Descargar»: ícono en la barra de arriba (partials/visor.html) */
 .visor-descargar { text-decoration: none; background-image: none; }
@@ -811,11 +818,8 @@ figure.secuencia-bloque { margin: 0; }
 .visor-flecha svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .visor-anterior { left: 0.6rem; border-radius: 4px; }
 .visor-siguiente { right: 0.6rem; border-radius: 4px; }
-/* Nota: esta regla quedó mezclada en una edición anterior (une el visor con el pie de página)
-   y hoy no tiene efecto visible. Las flechas del visor siguen apareciendo aunque haya una
-   sola foto, y el pie de página usa los estilos generales. Se deja igual para no cambiar
-   cómo se ve el sitio. */
-.visor.una-sola .visor-flecha, .visor.una-sola footer.sitio p { margin: 0.1rem 0; }
+/* Sin flechas cuando no hay a dónde pasar: una sola foto, o un álbum sin  pasar_fotos: true */
+.visor.una-sola .visor-flecha { display: none; }
 /* Pie de página (partials/footer.html) */
 footer.sitio a { color: var(--tenue); }
 

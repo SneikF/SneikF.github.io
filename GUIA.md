@@ -213,20 +213,29 @@ En la sección Fotos, los álbumes aparecen regados y en orden aleatorio (cambia
 
 **Descripción a la derecha:** dentro de `params` agrega `lado: "derecha"`. Sin esa línea, la descripción va a la izquierda. En las entradas, la etiqueta también lo acepta: `{{< foto src="…" titulo="…" lado="derecha" >}}`.
 
-**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum. La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, se abre en grande con la anterior y la siguiente a los lados (clic en ellas o en las flechas para avanzar). El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto. Así está `content/fotos/montana/`.
+**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum. La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, la fila entera crece hasta el ancho de la ventana, con las mismas tres fotos y el mismo paso a color; se cierra con otro clic, ✕ o Esc. El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto. Así está `content/fotos/montana/`.
 
-- `ampliar: false` en el encabezado (en `index.md` y en `index.en.md`): las fotos no se abren al tocarlas (así está Montaña).
+- `ampliar: false` en el encabezado (en `index.md` y en `index.en.md`): la fila no se amplía. Montaña tiene `ampliar: true` y `pasar_fotos: true`.
 - Al pasar el mouse por cualquier foto, o por ‹ ›, toda la fila pasa a color a la vez (lo que tarda es `--gris-a-color`).
+- `espacio: 0.5` en el encabezado acerca la frase y las fotos; `1` deja las fotos casi solas en la ventana.
 
 **Muro (varias fotos por página):** agrega `muro: 6` (dos filas de tres) o `muro: 9` (tres filas de tres) en el encabezado del álbum, en `index.md` y en `index.en.md`. Con ‹ › se pasa de página y cada foto se funde con la siguiente en su lugar. En el celular van dos por fila, seis por página. La frase de arriba es la descripción de la primera foto.
 
 - `ampliar: false`: las fotos no se abren al tocarlas.
-- `ampliar: true`, o sin esa línea: se abren en el visor, con las miniaturas de las vecinas debajo.
+- `ampliar: true`, o sin esa línea: se abren en el visor (con `pasar_fotos: true`, con las miniaturas de las vecinas debajo).
 - Al pasar el mouse por cualquier foto, todo el muro pasa a color a la vez (lo que tarda es `--gris-a-color`).
 - Para separar o acercar la frase y las fotos, cambia `espacio: 1` en el encabezado del álbum (mira [Espacio entre el texto y las fotos](#espacio-entre-el-texto-y-las-fotos)).
 
 Las fotos se numeran solas (Lámina I, II, III…) en orden alfabético por nombre de archivo; para cambiar el orden, renómbralas (`01-cerros.jpg`, `02-mediodia.jpg`…).
-En cualquier imagen (menos en un álbum con `ampliar: false`), el clic abre el visor (lupa para acercar, pantalla completa, flechas ← → y Esc para cerrar).
+En cualquier imagen (menos en un álbum con `ampliar: false`), el clic abre el visor (lupa para acercar, pantalla completa y Esc para cerrar).
+
+**Pasar de una foto a otra con la foto ampliada:** por defecto no se puede. Para permitirlo en un álbum, agrega esta línea en el encabezado de su `index.md`:
+
+```yaml
+pasar_fotos: true
+```
+
+Entonces aparecen las flechas ‹ › y sirven ← → del teclado. En una fila de tres, la fila ampliada se recorre igual que la normal; en un muro se ven las miniaturas. La versión en inglés usa lo mismo que el español. También sirve en una entrada con varias fotos.
 
 ### Citas: canciones, poemas y libros
 

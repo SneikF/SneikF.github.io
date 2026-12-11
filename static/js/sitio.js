@@ -278,6 +278,49 @@
     botones.forEach(function (b) {
       b.addEventListener('click', function () { avanzar(Number(b.dataset.paso)); });
     });
+
+    /* Ampliar: al tocar una foto, la misma fila crece hasta ocupar el ancho de la ventana
+       (clase «ampliada», style.css bloque 13). Se cierra con otro clic en cualquier parte,
+       con ✕ o con Esc. Las flechas (y ← → del teclado) solo si la página tiene
+       pasar_fotos: true, que partials/visor.html deja escrito en data-pasar. */
+    var equis = sec.querySelector('.secuencia-cerrar');
+    if (!equis) return;
+    var CRECER = 700;   /* lo que tarda en crecer o volver, en milésimas de segundo */
+    var ventana = sec.querySelector('.secuencia-ventana'), bloque = sec.parentElement, foco = null;
+    var caja = document.getElementById('visor');
+    var pasar = !!caja && caja.hasAttribute('data-pasar');
+    sec.classList.toggle('con-flechas', pasar);
+    function ampliar(si) {
+      var antes = ventana.getBoundingClientRect();
+      if (si) { bloque.style.minHeight = bloque.offsetHeight + 'px'; foco = document.activeElement; }   /* guarda su lugar en la página */
+      sec.classList.toggle('ampliada', si);
+      document.body.style.overflow = si ? 'hidden' : '';
+      if (si) { sec.setAttribute('role', 'dialog'); sec.setAttribute('aria-modal', 'true'); equis.focus({ preventScroll: true }); }
+      else {
+        bloque.style.minHeight = ''; sec.removeAttribute('role'); sec.removeAttribute('aria-modal');
+        if (foco) foco.focus({ preventScroll: true });
+      }
+      /* La fila parte del tamaño y el lugar que tenía y llega a los nuevos */
+      var d = ventana.getBoundingClientRect();
+      if (!ventana.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      ventana.animate([
+        { transformOrigin: '0 0', transform: 'translate(' + (antes.left - d.left) + 'px,' + (antes.top - d.top) + 'px) scale(' + antes.width / d.width + ')' },
+        { transformOrigin: '0 0', transform: 'none' }
+      ], { duration: CRECER, easing: 'ease-in-out' });
+      if (si) sec.animate([{ backgroundColor: 'transparent', backgroundImage: 'none' }, {}], { duration: CRECER / 2 });
+    }
+    sec.addEventListener('click', function (e) {
+      if (e.target.closest('.secuencia-boton')) return;
+      var abierta = sec.classList.contains('ampliada');
+      if (e.target.closest('a.ampliable')) e.preventDefault();
+      if (abierta || e.target.closest('a.ampliable')) ampliar(!abierta);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!sec.classList.contains('ampliada')) return;
+      if (e.key === 'Escape') ampliar(false);
+      else if (pasar && e.key === 'ArrowRight') avanzar(1);
+      else if (pasar && e.key === 'ArrowLeft') avanzar(-1);
+    });
   });
 
   /* ---------- Muro: nueve (o seis) fotos por página ----------
@@ -481,24 +524,25 @@
   if (!visor) return;
   var lienzo = visor.querySelector('.visor-lienzo');
   var foto = lienzo.querySelector('.visor-principal');
-  var vecinoIzq = lienzo.querySelector('.visor-vecino-izq');
-  var vecinoDer = lienzo.querySelector('.visor-vecino-der');
   var descargar = visor.querySelector('.visor-descargar');   /* «Descargar» de la barra de arriba */
   var firmada = '', limpia = '';   /* las dos versiones de la foto abierta */
   var zoom = 100;      /* qué tan acercada está la foto: 100 = entera, 400 = cuatro veces */
   var anchoBase = 0;   /* ancho de la foto entera en pantalla (al 100 %) */
   var textoVisor = visor.querySelector('.visor-texto');      /* texto de la foto, debajo de ella */
   var grupo = [];   /* imágenes entre las que se navega (toda la página o una secuencia) */
-  var enlaces = Array.prototype.slice.call(document.querySelectorAll('a.ampliable'));
+  var enlaces = Array.prototype.slice.call(document.querySelectorAll('a.ampliable'))
+    .filter(function (a) { return !a.closest('.secuencia:not(.una)'); });   /* las filas de tres se amplían solas («Secuencias») */
   var indice = -1;
   var ultimoFoco = null;
 
   // Abre (o cambia) la foto del visor. a = el enlace de la foto; conZoom = abrir ya acercada.
-  // Si la foto es de una secuencia, se navega solo entre las fotos de esa secuencia.
+  // Se puede pasar a otras fotos solo si la página tiene  pasar_fotos: true  en su encabezado
+  // (PASAR). Entonces, si la foto es de una secuencia, se navega solo entre las de esa secuencia.
+  var PASAR = visor.hasAttribute('data-pasar');
   function abrir(a, conZoom) {
-    var sec = a.closest('.secuencia, .muro'), muro = a.closest('.muro');
+    var sec = PASAR && a.closest('.secuencia, .muro'), muro = PASAR && a.closest('.muro');
     if (muro && !visor.hidden) fundirFoto();
-    grupo = sec ? Array.prototype.slice.call(sec.querySelectorAll('a.ampliable')) : enlaces;
+    grupo = !PASAR ? [a] : sec ? Array.prototype.slice.call(sec.querySelectorAll('a.ampliable')) : enlaces;
     indice = grupo.indexOf(a);
     var img = a.querySelector('img');
     /* El paso de gris a color sigue donde iba: el de la foto de la página al abrir el visor,
@@ -519,18 +563,9 @@
     }
     pararZoom(); ponerZoom(conZoom ? 200 : 100);
     visor.classList.toggle('una-sola', grupo.length < 2);
-    /* En una secuencia se ven también la foto anterior y la siguiente, a los lados.
-       En la secuencia de una foto (clase «una») solo se ve la foto abierta. */
-    var conVecinos = !!sec && !muro && !sec.classList.contains('una');
     /* En un muro, las miniaturas de las fotos vecinas van abajo */
     visor.classList.toggle('modo-miniaturas', !!muro);
     if (muro) ponerMiniaturas();
-    visor.classList.toggle('modo-secuencia', conVecinos);
-    if (conVecinos) {
-      var n = grupo.length;
-      ponerVecino(vecinoIzq, n > 1 ? grupo[(indice - 1 + n) % n] : null);
-      ponerVecino(vecinoDer, n > 2 ? grupo[(indice + 1) % n] : null);
-    }
     if (visor.hidden) {
       ultimoFoco = document.activeElement;
       visor.hidden = false;
@@ -566,11 +601,6 @@
       b.appendChild(im); caja.appendChild(b);
     }
   }
-  // Pone una foto lateral (anterior o siguiente) o la esconde si no hay
-  function ponerVecino(el, a) {
-    if (a) { el.src = a.querySelector('img') ? a.querySelector('img').src : a.href; el.style.visibility = 'visible'; }
-    else { el.removeAttribute('src'); el.style.visibility = 'hidden'; }
-  }
   // Cierra el visor y devuelve el foco a donde estaba
   function cerrar() {
     /* La foto de la página (la última que se vio en el visor) sigue el gris a color
@@ -584,7 +614,7 @@
     var muro = grupo[indice] && grupo[indice].closest('.muro');
     if (muro && muro.mostrarFoto) muro.mostrarFoto(indice);
     lienzo.querySelectorAll('.visor-fantasma').forEach(function (v) { v.remove(); });
-    visor.classList.remove('modo-secuencia', 'modo-miniaturas');
+    visor.classList.remove('modo-miniaturas');
     document.body.style.overflow = '';
     if (ultimoFoco) ultimoFoco.focus();
   }
@@ -744,8 +774,6 @@
       if (!foto.dataset.arrastrada) alternarZoom(e);
     } else if (e.target.closest('[data-indice]')) {
       abrir(grupo[Number(e.target.closest('[data-indice]').dataset.indice)], false);   /* miniatura */
-    } else if (e.target.classList.contains('visor-vecino')) {
-      mover(Number(e.target.dataset.paso));   /* clic en una foto de los lados */
     } else if (e.target === lienzo) {
       cerrar();               /* clic en el fondo oscuro */
     }

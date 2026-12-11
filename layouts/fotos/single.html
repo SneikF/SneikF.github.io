@@ -106,8 +106,7 @@
   {{ else if .Params.secuencia }}
     {{/* Secuencia: la descripción arriba y debajo una fila de tres fotos con botones ‹ ›.
          Con › entra una foto nueva por la derecha y se conservan las dos anteriores.
-         Al abrir una foto, el visor la muestra en grande con la anterior y la siguiente
-         a los lados. El orden es el de los nombres de archivo (01.jpg, 02.jpg…). */}}
+         Al tocar una foto se amplía la fila entera, con las mismas tres fotos. El orden es el de los nombres de archivo (01.jpg, 02.jpg…). */}}
     {{/* El minititulo y la descripción de la secuencia se toman de la PRIMERA foto
          (la 01.jpg) en «resources:». */}}
     {{/* secuencia: "una" → una sola foto a la vez, con su título y descripción DEBAJO; el
@@ -154,10 +153,13 @@
                    el visor muestra la foto entera ($grande). Cambia "1200x800" para
                    otro formato, por ejemplo "800x1000" para verticales (Guía §9). */}}
               {{ $vista := $o.Fill "1200x800 Center" }}
-              {{/* La foto grande solo se crea (y se publica) si se puede ampliar.
-                   $abre y $cierra: etiqueta que envuelve la foto, enlace o simple caja */}}
+              {{/* $abre y $cierra: etiqueta que envuelve la foto. Sin ampliar, una simple caja.
+                   Fila de tres: un enlace que amplía toda la fila (sitio.js «Secuencias»).
+                   Una foto a la vez: un enlace a la foto grande, que se abre en el visor. */}}
               {{ $abre := `<span class="secuencia-foto">` }}{{ $cierra := "</span>" }}
-              {{ if $ampliar }}
+              {{ if and $ampliar (not $una) }}
+                {{ $abre = printf `<a class="ampliable secuencia-foto" href="%s">` $vista.RelPermalink }}{{ $cierra = "</a>" }}
+              {{ else if $ampliar }}
                 {{ $grande := $o.Fit "3000x3000" }}
                 {{ $limpia := $grande }}   {{/* sin firma: la que se ve en el visor */}}
                 {{ if and $firmarAlbum (ne (($mg.params | default dict).firma) false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
@@ -186,6 +188,8 @@
         <button type="button" class="secuencia-boton" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
+        {{/* ✕ : solo se ve con la fila ampliada */}}
+        {{ if and $ampliar (not $una) }}<button type="button" class="secuencia-cerrar" aria-label="{{ i18n "cerrar" }}" title="{{ i18n "cerrar" }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>{{ end }}
       </div>
     </figure>
     {{ end }}{{ end }}

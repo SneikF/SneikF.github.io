@@ -7,10 +7,12 @@ draft: false
 # fotos, cópialas con el número siguiente. Título y descripción: los de la primera foto.
 secuencia: true
 nota_secuencia: false
-# Las fotos no se amplían. Con  ampliar: true  se abren en grande con las vecinas a los lados.
-ampliar: false
+# ampliar: true  = al tocar una foto, la fila se ve en grande; false = no se amplía.
+# pasar_fotos: true  = con la fila ampliada se puede ir a izquierda y derecha.
+ampliar: true
+pasar_fotos: true
 # Espacio entre «Despierto…» y las fotos: 1 = normal, 1.5 = la mitad más, 2 = el doble, 0.5 = la mitad
-espacio: 1
+espacio: 0.5
 # Sin firma en las fotos ampliadas y descargadas (Guía §6, «Autoría»)
 firma: false
 resources:

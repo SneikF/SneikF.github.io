@@ -3,6 +3,8 @@ title: "Museos..."
 date: 2026-06-14
 draft: false
 alinear_titulo: "centro"
+ampliar: true
+pasar fotos: false
 # Cada foto puede tener un minititulo (title) y una descripción (params.descripcion).
 # Si no tiene ninguno de los dos, la foto se muestra sola y centrada.
 # La descripción va a la izquierda; para ponerla a la derecha, agrega  lado: "derecha"  dentro de params.
