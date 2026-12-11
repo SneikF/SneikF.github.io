@@ -2,8 +2,9 @@
 title: "Mountain"
 date: 2026-08-21
 draft: false
-muro: 6
-# Photos do not enlarge. With  ampliar: true  they open large with thumbnails below.
+secuencia: true
+nota_secuencia: false
+# Photos do not enlarge. With  ampliar: true  they open large with their neighbours at the sides.
 ampliar: false
 # No signature on enlarged and downloaded photos
 firma: false

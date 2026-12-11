@@ -183,9 +183,9 @@ Sin ninguna de estas líneas, el álbum es **normal**: una foto debajo de otra, 
 | En el encabezado | Cómo se ve | Ejemplo (en `content/fotos/`) |
 |---|---|---|
 | (nada) | Una foto debajo de otra | `museos-pleonasmo`, `costa` |
-| `secuencia: true` | Una fila de tres fotos que se recorre con ‹ › | — |
+| `secuencia: true` | Una fila de tres fotos que se recorre con ‹ › | `montana` |
 | `secuencia: "una"` | Una sola foto a la vez, con su texto debajo | `nuevo-album` |
-| `muro: 6` o `muro: 9` | Seis o nueve fotos por página, en filas de tres | `montana` |
+| `muro: 6` o `muro: 9` | Seis o nueve fotos por página, en filas de tres | — |
 | `anuario: true` | Doce ventanas, una por mes | `anuario` |
 | `tablero: true` | Tablero de detective: estampillas y notas | `maquinas-y-sombras` |
 
@@ -213,11 +213,14 @@ En la sección Fotos, los álbumes aparecen regados y en orden aleatorio (cambia
 
 **Descripción a la derecha:** dentro de `params` agrega `lado: "derecha"`. Sin esa línea, la descripción va a la izquierda. En las entradas, la etiqueta también lo acepta: `{{< foto src="…" titulo="…" lado="derecha" >}}`.
 
-**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum. La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, se abre en grande con la anterior y la siguiente a los lados (clic en ellas o en las flechas para avanzar). El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto.
+**Secuencia (muchas fotos de lo mismo):** agrega `secuencia: true` en el encabezado del álbum. La descripción va arriba y debajo una fila de tres fotos con botones ‹ ›: con › entra una foto nueva por la derecha y se conservan las dos anteriores; es circular: después de la última vuelve la primera. Al tocar una foto, se abre en grande con la anterior y la siguiente a los lados (clic en ellas o en las flechas para avanzar). El orden es el de los nombres de archivo (`01.jpg`, `02.jpg`, `03.jpg`…): para agregar más fotos, cópialas con el número siguiente. El título y la descripción de la secuencia son los de la primera foto. Así está `content/fotos/montana/`.
 
-**Muro (varias fotos por página):** agrega `muro: 6` (dos filas de tres) o `muro: 9` (tres filas de tres) en el encabezado del álbum, en `index.md` y en `index.en.md`. Así está `content/fotos/montana/`. Con ‹ › se pasa de página y cada foto se funde con la siguiente en su lugar. En el celular van dos por fila, seis por página. La frase de arriba es la descripción de la primera foto.
+- `ampliar: false` en el encabezado (en `index.md` y en `index.en.md`): las fotos no se abren al tocarlas (así está Montaña).
+- Al pasar el mouse por cualquier foto, o por ‹ ›, toda la fila pasa a color a la vez (lo que tarda es `--gris-a-color`).
 
-- `ampliar: false`: las fotos no se abren al tocarlas (así está Montaña).
+**Muro (varias fotos por página):** agrega `muro: 6` (dos filas de tres) o `muro: 9` (tres filas de tres) en el encabezado del álbum, en `index.md` y en `index.en.md`. Con ‹ › se pasa de página y cada foto se funde con la siguiente en su lugar. En el celular van dos por fila, seis por página. La frase de arriba es la descripción de la primera foto.
+
+- `ampliar: false`: las fotos no se abren al tocarlas.
 - `ampliar: true`, o sin esa línea: se abren en el visor, con las miniaturas de las vecinas debajo.
 - Al pasar el mouse por cualquier foto, todo el muro pasa a color a la vez (lo que tarda es `--gris-a-color`).
 - Para separar o acercar la frase y las fotos, cambia `espacio: 1` en el encabezado del álbum (mira [Espacio entre el texto y las fotos](#espacio-entre-el-texto-y-las-fotos)).
@@ -277,13 +280,13 @@ resources:
 
 Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (redonda, sin marco), `portada_oculta: true` (invisible hasta pasar el mouse) y `portada_ancho: "8rem"` (tamaño). Con `portada: "portada-en.svg"` eliges qué imagen es la portada; así cada idioma puede tener la suya (el Anuario usa `portada.svg` en español y `portada-en.svg` en inglés). Con `titulo_imagen: "portada.svg"` (cualquier imagen de la carpeta) esa imagen reemplaza el título en la página del álbum, en grises hasta pasar el mouse (así está el reloj del Anuario). Con `ocultar_fecha: true` no se muestra la fecha, y con `alinear_titulo: "centro"` la imagen queda centrada. Las portadas redondas nunca quedan juntas (entre cada par van al menos dos normales) y siguen saliendo al azar. Ejemplo: `content/fotos/anuario/` (borrador, con imágenes de prueba). Plantilla: `layouts/partials/anuario.html`; apariencia: bloque 23 de `style.css` (`--columnas`, `--recorrido`, duración del movimiento). Detalles en la guía PDF, §6.
 
-**El reloj del Anuario:** es un dibujo con los doce meses, desordenados a propósito, un aro de hilo y una aguja de coser enhebrada cuya punta señala el mes de hoy. Sale en la página Fotos y arriba del álbum, en lugar del título. La aguja se mueve sola cada mes: usa la fecha del computador de quien visita (`sitio.js`, parte «Anuario»).
+**El reloj del Anuario:** es un dibujo con los doce meses, desordenados a propósito, doce rayitas alrededor, sin círculo, y una aguja de coser cuya punta señala el mes de hoy. Sale en la página Fotos y arriba del álbum, en lugar del título. La aguja se mueve sola cada mes: usa la fecha del computador de quien visita (`sitio.js`, parte «Anuario»).
 
 - Tamaño en la página Fotos: `portada_ancho: "11rem"` en el encabezado del álbum.
 - Tamaño arriba del álbum: `width` de `h1.titulo-imagen svg`, en `style.css`.
 - **Orden de los meses:** el reloj copia el de los cuadros. Para cambiarlo, mueve los bloques enteros de `resources:` en `index.md` y en `index.en.md`: el primero va arriba y los demás, como las agujas del reloj. Dos bloques separados por seis puestos quedan opuestos (así están octubre y diciembre). Enero va siempre junto a diciembre. Cada bloque lleva su `mes:` (1 = enero … 12 = diciembre).
 - Nombres de los meses: el `simbolo` de cada bloque.
-- Qué tan tenue se ve: `opacity: 0.5` en `.reloj-aro, .aguja-mes, .reloj-meses text`, y `0.85` para el mes de hoy (`.mes-de-hoy`), en el bloque 23 de `style.css`. Al pasar el mouse se resalta.
+- Qué tan tenue se ve: `opacity: 0.5` en `.reloj-rayas, .aguja-mes, .reloj-meses text`, y `0.85` para el mes de hoy (`.mes-de-hoy`), en el bloque 23 de `style.css`. Al pasar el mouse se resalta.
 - En la página Fotos queda siempre debajo de las demás portadas.
 
 ### Portadas en SVG

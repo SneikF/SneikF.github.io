@@ -2,14 +2,15 @@
 title: "Montaña"
 date: 2026-08-21
 draft: false
-# Muro: la descripción va arriba y debajo seis fotos por página (dos filas de tres) con ‹ ›.
+# Secuencia: la descripción va arriba y debajo una fila circular de tres fotos con ‹ ›.
 # El orden es el de los nombres de archivo (01.jpg, 02.jpg, 03.jpg…); para agregar
 # fotos, cópialas con el número siguiente. Título y descripción: los de la primera foto.
-muro: 6
-# Las fotos no se amplían. Con  ampliar: true  se abren en grande con miniaturas debajo.
+secuencia: true
+nota_secuencia: false
+# Las fotos no se amplían. Con  ampliar: true  se abren en grande con las vecinas a los lados.
 ampliar: false
 # Espacio entre «Despierto…» y las fotos: 1 = normal, 1.5 = la mitad más, 2 = el doble, 0.5 = la mitad
-espacio: 5
+espacio: 1
 # Sin firma en las fotos ampliadas y descargadas (Guía §6, «Autoría»)
 firma: false
 resources:

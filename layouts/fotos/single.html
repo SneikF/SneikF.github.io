@@ -114,6 +114,9 @@
          texto cambia junto con la foto (Guía §6, «Secuencia de una foto»).
          secuencia: true → fila de tres fotos; título y descripción de la primera foto arriba. */}}
     {{ $una := eq (printf "%v" .Params.secuencia) "una" }}
+    {{/* ampliar: false en el encabezado del álbum → las fotos no se abren al tocarlas (así está
+         la Montaña); con  ampliar: true  o sin la línea, se abren en el visor */}}
+    {{ $ampliar := ne .Params.ampliar false }}
     {{ with $imgs }}{{ with index . 0 }}{{ $primera := . }}
     {{ $m := index $meta (lower $primera.Name) | default dict }}
     {{ $mp := $m.params | default dict }}
@@ -151,15 +154,21 @@
                    el visor muestra la foto entera ($grande). Cambia "1200x800" para
                    otro formato, por ejemplo "800x1000" para verticales (Guía §9). */}}
               {{ $vista := $o.Fill "1200x800 Center" }}
-              {{ $grande := $o.Fit "3000x3000" }}
-              {{ $limpia := $grande }}   {{/* sin firma: la que se ve en el visor */}}
-              {{ if and $firmarAlbum (ne (($mg.params | default dict).firma) false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
+              {{/* La foto grande solo se crea (y se publica) si se puede ampliar.
+                   $abre y $cierra: etiqueta que envuelve la foto, enlace o simple caja */}}
+              {{ $abre := `<span class="secuencia-foto">` }}{{ $cierra := "</span>" }}
+              {{ if $ampliar }}
+                {{ $grande := $o.Fit "3000x3000" }}
+                {{ $limpia := $grande }}   {{/* sin firma: la que se ve en el visor */}}
+                {{ if and $firmarAlbum (ne (($mg.params | default dict).firma) false) }}{{ $grande = partial "firma.html" $grande }}{{ end }}
+                {{ $abre = printf `<a class="ampliable secuencia-foto" href="%s" data-limpia="%s">` $grande.RelPermalink $limpia.RelPermalink }}{{ $cierra = "</a>" }}
+              {{ end }}
               {{ if $una }}
                 {{/* Una foto a la vez: la foto entera (sin recortar) y su texto debajo */}}
                 {{ $vista = $o.Fit "1600x1600" }}
                 {{ $mgp := $mg.params | default dict }}
                 <figure class="secuencia-diapositiva">
-                  <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $mg.title }}" loading="lazy"></a>
+                  {{ $abre | safeHTML }}<img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $mg.title }}" loading="lazy">{{ $cierra | safeHTML }}
                   <figcaption class="diapositiva-texto">
                     {{/* «Lámina I, II…»: palabra de i18n (clave «lamina») y número romano (partials/romano.html) */}}
                     <span class="lamina-numero">{{ if not $soloNum }}{{ i18n "lamina" }} {{ end }}{{ partial "romano.html" (add $k 1) }}</span>
@@ -168,7 +177,7 @@
                   </figcaption>
                 </figure>
               {{ else }}
-              <a class="ampliable secuencia-foto" href="{{ $grande.RelPermalink }}" data-limpia="{{ $limpia.RelPermalink }}"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ with index $meta (lower .Name) }}{{ .title }}{{ end }}" loading="lazy"></a>
+              {{ $abre | safeHTML }}<img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ with index $meta (lower .Name) }}{{ .title }}{{ end }}" loading="lazy">{{ $cierra | safeHTML }}
               {{ end }}
             {{ end }}
           </div>
