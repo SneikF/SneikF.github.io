@@ -1,6 +1,6 @@
 ---
 title: "Inicio"
-# Frase de arriba y tu foto (reemplaza static/img/yo.jpg por una foto tuya)
+# Frase gris de arriba
 subtitulo: "Matemáticas, computación, cuentos y fotos"
 # Fotos invisibles (archivos en static/img/): la primera va arriba a la izquierda
 # del texto y la segunda, abajo a la derecha.

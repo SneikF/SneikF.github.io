@@ -358,8 +358,6 @@ header.entrada.con-imagen {
 /* ---------- 7. Portada (página de inicio, layouts/index.html) ---------- */
 .portada { margin-top: 0.5rem; margin-bottom: 2.5rem; }
 .portada-subtitulo { color: var(--tenue); margin: 0; }
-/* (sin uso actual; se puede borrar) */
-.portada-imagen { display: block; margin: 2rem 0 0; max-height: 60vh; }
 /* Oculto a la vista, pero lo leen buscadores y lectores de pantalla */
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -421,9 +419,6 @@ header.entrada.con-imagen {
 }
 
 /* ---------- 9. Listas de entradas (layouts/_default/list.html) ---------- */
-/* .bloque y .mas: sin uso actual; se pueden borrar */
-.bloque { margin-top: 2.6rem; }
-.bloque h2 { margin-top: 0; }
 h2.anio { font-size: 1.7rem; color: var(--tenue); }
 .lista { list-style: none; padding: 0; }
 .lista li { margin: 0 0 1rem; }
@@ -431,7 +426,6 @@ h2.anio { font-size: 1.7rem; color: var(--tenue); }
 .lista a:hover { background-image: var(--subrayado); }
 .lista time { font-size: 1.05rem; margin-left: 0.5rem; white-space: nowrap; }
 .lista .resumen { display: block; font-size: 1.1rem; line-height: 1.45; }
-.mas { font-size: 1.1rem; color: var(--tenue); }
 
 /* ---------- 10. Entradas (layouts/_default/single.html) ---------- */
 header.entrada { margin-bottom: 2rem; }
@@ -549,27 +543,9 @@ figure.lamina { margin: 0 0 calc(6.5rem * var(--espacio)); text-align: center; }
 .lamina-acciones svg, .visor-barra svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 figure.lamina img { display: block; margin: 0 auto; max-height: 85vh; width: auto; }
 
-/* (Versión anterior, sin uso: las plantillas ahora usan «descrita», más abajo.
-    Este bloque, de aquí hasta el @media siguiente, se puede borrar.) */
-figure.lamina.con-descripcion {
-  display: grid; grid-template-columns: 1fr 3fr; gap: 2.5rem;
-  align-items: start; text-align: left;
-}
-.con-descripcion .lamina-texto { text-align: left; margin: 0; color: var(--grafito); font-size: 1.15rem; line-height: 1.55; }
 .lamina-numero { color: var(--tenue); font-size: 1.05rem; margin: 0; }
 .lamina-minititulo { font-size: 1.7rem; margin: 0 0 0.6rem; }
 .lamina-descripcion p { margin: 0 0 0.8rem; hyphens: auto; }
-.con-descripcion .lamina-acciones { margin: 1rem 0 0; display: flex; flex-direction: column; gap: 0.2rem; }
-.con-descripcion .lamina-acciones a { margin: 0; }
-.con-descripcion img { width: 100%; max-height: none; }
-/* Dentro de una entrada, la lámina con descripción sale de la columna para tener espacio */
-.contenido figure.lamina.con-descripcion { width: min(92vw, 64rem); margin: 2.5rem 0 2.5rem 50%; transform: translateX(-50%); }
-.contenido figure.lamina:not(.con-descripcion) { margin: 2.5rem 0; }
-@media (max-width: 45rem) {
-  figure.lamina.con-descripcion { grid-template-columns: 1fr; gap: 1rem; }
-  .con-descripcion .lamina-texto { order: 2; }   /* en el celular: imagen arriba, texto abajo */
-  .con-descripcion .lamina-acciones { flex-direction: row; gap: 1.2rem; }
-}
 
 /* Lámina con descripción: texto a la izquierda (1/4), imagen a la derecha (3/4)
    1fr 3fr = proporción texto / imagen. Para mitad y mitad: 1fr 1fr. */

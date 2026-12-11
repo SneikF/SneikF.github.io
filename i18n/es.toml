@@ -5,13 +5,7 @@
 #  en es.toml y en.toml. Para un idioma nuevo, copia este archivo (p. ej. fr.toml).
 # =====================================================================
 
-# Tiempo de lectura (ya no se muestra; se conserva por si lo quieres volver a usar)
-[lectura]
-other = "{{ .Count }} min de lectura"
 
-# Enlace al final de una lista resumida (sin uso actual)
-[verTodas]
-other = "Ver las {{ .Count }} entradas →"
 
 # Título del índice desplegable de una entrada con  toc: true  (Guía §2, «El encabezado»)
 [contenido]
@@ -58,9 +52,6 @@ other = "Cerrar"
 [lamina]
 other = "Lámina"
 
-# «ampliar» ya no se usa (se quitó el enlace Ampliar de las láminas); se puede borrar
-[ampliar]
-other = "Ampliar"
 
 [descargar]
 other = "Descargar"
