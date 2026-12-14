@@ -1,4 +1,4 @@
 ---
 title: "Fotos"
-description: "Realidades que cazo."
+description: "Realidades que recorto"
 ---

@@ -35,12 +35,7 @@
 {{/* Descripción para buscadores: la de la entrada o, si no tiene, la del idioma (hugo.toml) */}}
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.descripcion }}{{ end }}">
 <meta name="author" content="{{ site.Params.autor }}">
-{{/* Las letras del blog están en static/fonts y se declaran al principio de style.css.
-     preload: se piden de una vez, para que la página no cambie de letra al abrirse. */}}
-<link rel="preload" href="{{ "fonts/mano-textos-300.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/mano-titulos-500.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{/* De reserva (solo se bajan si falla la anterior o falta algún signo): las originales,
-     libres (licencia OFL), servidas por Bunny Fonts, sin rastreo */}}
+{{/* Letras libres (licencia OFL): Kalam (texto) y Caveat (títulos), servidas por Bunny Fonts, sin rastreo */}}
 {{/* Para cambiar de letra (Guía §9, «Letras»): cambia aquí el nombre y los grosores
      (kalam:300,700 = fina y negrita) y luego --letra y --letra-titulos en style.css. */}}
 <link rel="preconnect" href="https://fonts.bunny.net">

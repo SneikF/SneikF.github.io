@@ -2,8 +2,7 @@
 title: "Gutted"
 date: 2026-11-28
 description: "Original idea by Javier Martínez Huartos, based on a neighborhood rumor"
-# imagen: "ventana.jpg"
-draft: true
+draft: false
 ---
 {{< izquierda >}}
 *Written for the short story workshop Échame un cuento, run by profe Alejo and the UNAL library. Original idea by Javier Martínez Huartos, based on a neighborhood rumor*
@@ -29,6 +28,8 @@ draft: true
 
 Helena starts working at the fat man's butcher shop convinced that the best way out of being poor is to kidnap someone, demand a ransom, rob a bank, or follow a rich man home and clean out everything, down to the trash can; working gets you nowhere.
 
+At first she has to do a bit of everything: clean, wait on customers, take orders; she even learns to take out ribs and tenderloins in a clean cut. Then she moves on to running the storeroom and the books, which is where don Rubén usually is.
+
 
 2
 
@@ -48,7 +49,7 @@ And so, after sizing everyone up, they pulled their first job. Helena, stunned, 
 
 "Let's go to my place, let's go before something else happens."
 
-That's what their dates turned into: first an ice cream and a walk around the neighborhood, look, the bus goes by over there and this park is emptier than the first one, no, they'll catch us that way, better this way. There's no cops, trust me, we've already been around this neighborhood three times. Look, that woman's alone and there's nobody around, should we follow her holding hands? Another job; hand it all over, you fucking bitch, I'll stick this thing in you if you scream again, and don't make me run my nails over that slutty little face of yours. Running without looking like it, like two lovers having fun at night, sneaking onto the bus and agreeing on where to sell what they'd earned.
+That's what their dates turned into: first an ice cream and a walk around the neighborhood, look, the bus goes by over there and this park is emptier than the first one, no, they'll catch us that way, better this way. There's no cops, trust me, we've already been around this neighborhood three times. Look, that woman's alone and there's nobody around, should we follow her holding hands? Another job; hand it all over, you fucking bitch, I'll stick this thing in you if you scream again. Running without looking like it, like two lovers having fun at night, sneaking onto the bus and agreeing on where to sell what they'd earned.
 
 "Lorenzo, this isn't enough for anything. If we keep doing this we'll stay the same, we have to do something more."
 
@@ -67,7 +68,7 @@ Helena wears a skirt to work, and while she has on the uniform and the white boo
 
 Don Rubén comes closer, corners her, and pulls a thin chain out of his pocket.
 
-"Look, Helenita, I brought you this little stone," he says as he runs his hands over her neck.
+"Look, Helenita, I brought you this little stone," he says as he runs his hands over her neck. "I have a feeling you and I know how to value little treasures."
 
 "You didn't have to, don Rubén," and her stomach turns, tightens. Don Rubén kisses her on the cheek and holds her by the waist; she feels a pair of small hands moving down, down until they touch her hips.
 

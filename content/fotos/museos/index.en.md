@@ -3,6 +3,8 @@ title: "Museums..."
 date: 2026-06-14
 draft: false
 alinear_titulo: "centro"
+# ampliar: true = a click on a photo enlarges it.
+ampliar: true
 # Same photos and same order as index.md, with the texts in English.
 # The photos appear in the order of these blocks; the cover (portada) always goes last.
 resources:
@@ -11,7 +13,7 @@ resources:
     params:
       descripcion: "He keeps a little marble inside his mouth; in his mouth a little marble he keeps."
   - src: "foto-1.JPG"
-    title: "Last blood-red sunset?"
+    title: "Last copper sunset?"
     params:
       lado: "derecha"
       girar: "no"

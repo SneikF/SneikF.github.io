@@ -27,22 +27,13 @@
     21. Altura del texto junto a la foto        §6 alinear_texto
     22. Citas (canciones, poemas, libros)       §5
     23. Anuario (al final del archivo)          §6 Álbum anuario
-    24. Tablero de detective (al final)         §6 Álbum tablero de detective
-    25. Palabras tachadas (al final)            §5 Palabras tachadas
+    24. Palabras tachadas (al final)            §5 Palabras tachadas
 
    Unidades: 1rem = 16 px (el tamaño de letra normal del navegador).
    vw / vh = porcentaje del ancho / alto de la ventana (100vw = todo el ancho).
    @media (max-width: 48rem) { … } = reglas que solo valen en pantallas angostas.
    var(--nombre) usa una variable definida con  --nombre: valor;
    ========================================================= */
-
-/* Letra a mano: versiones de Kalam (textos) y Caveat (títulos) con cinco formas de cada letra,
-   que se alternan solas para que no haya dos iguales seguidas. Las crea
-   herramientas/letra-a-mano.py; ahí se cambia cuánto caos tienen (CAOS). */
-@font-face { font-family: "Mano Textos"; font-weight: 300; font-display: swap; src: url("../fonts/mano-textos-300.woff2") format("woff2"); }
-@font-face { font-family: "Mano Textos"; font-weight: 700; font-display: swap; src: url("../fonts/mano-textos-700.woff2") format("woff2"); }
-@font-face { font-family: "Mano Titulos"; font-weight: 500; font-display: swap; src: url("../fonts/mano-titulos-500.woff2") format("woff2"); }
-@font-face { font-family: "Mano Titulos"; font-weight: 700; font-display: swap; src: url("../fonts/mano-titulos-700.woff2") format("woff2"); }
 
 /* ---------- 1. Colores y letras ----------
    Para cambiar tonos o letras, edita solo este bloque. */
@@ -53,15 +44,15 @@
   --tenue: #8a8a8a;          /* fechas, notas */
   --trazo: #9a9a9a;          /* líneas dibujadas */
   --codigo: #ebeae6;
-  --letra: "Mano Textos", "Kalam", "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;   /* trazo fino */
-  --letra-titulos: "Mano Titulos", "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --letra: "Kalam", "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;   /* trazo fino */
+  --letra-titulos: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --ancho: 40rem;
-  --gris-a-color: 6.5s;   /* duración del paso de blanco y negro a color en todo el blog (más alto = más lento) */
+  --gris-a-color: 4.5s;   /* duración del paso de blanco y negro a color en todo el blog (más alto = más lento) */
   --enderezar: 1.2s;        /* lo que tarda una portada de álbum en enderezarse al pasar el mouse (más alto = más lento) */
-  --cambio-pagina: 6s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
+  --cambio-pagina: 4.5s;     /* lo que tarda el paso de una página a otra (menú, enlaces) (más alto = más lento) */
   --primera-vez: 2s;       /* lo que tarda en aparecer la portada cuando es lo primero que abre el lector; después se usa --cambio-pagina */
-  /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas,
-     estampillas ocultas, microcuentos): lo mismo que cada cosa al abrir una página */
+  /* lo que tarda en aparecer algo oculto al pasar el mouse (fotos ocultas, portadas ocultas
+     y microcuentos): lo mismo que cada cosa al abrir una página */
   --aparecer-oculto: calc(var(--cambio-pagina) * 0.5);
   --bajar-pie: 60vh;   /* cuánto hay que seguir bajando, después del final, para ver el pie de página (60vh = 60 % del alto de la ventana; 0vh = justo al final) */
   --espacio: 1;   /* espacio entre los textos y las fotos de los álbumes que no tienen  espacio: …  en su encabezado (1 = normal, 2 = el doble, 0.5 = la mitad) */
@@ -92,15 +83,15 @@
    Si cambias un color oscuro, cámbialo en LOS DOS bloques. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
-    --papel: #1d1d1c; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
-    --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #282827;
+    --papel: #121212; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
+    --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #1e1e1e;
     --luz: 0;
     color-scheme: dark;
   }
 }
 :root[data-tema="oscuro"] {
-  --papel: #1d1d1c; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
-  --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #282827;
+  --papel: #121212; --grafito: #cfcfcd; --grafito-fuerte: #e6e6e4;
+  --tenue: #8d8d8b; --trazo: #6a6a68; --codigo: #1e1e1e;
   --luz: 0;
   color-scheme: dark;
 }
@@ -108,12 +99,19 @@
 /* Trazos a lápiz, casi rectos, con un temblor leve y más o menos presión:
    --linea-lapiz = línea larga de los separadores (bajo la cabecera, en los --- del texto (hr)
                    y sobre los enlaces anterior/siguiente)
-   --subrayado   = subrayado de los enlaces; se repite sin que se note la unión
-   --subrayado-seccion = el de la sección actual en el menú: un solo trazo, más fuerte */
+   --subrayado, -2, -3 y -4 = los de los enlaces: trazos completos, con sus puntas, que se estiran
+                   al largo de cada enlace y se van turnando. Todos van derechos; cambia la
+                   presión del lápiz
+   --subrayado-seccion, -2 y -3 = el del menú (la sección actual y la que señala el mouse), más fuerte */
 :root {
   --linea-lapiz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='12' viewBox='0 0 1000 12' fill='%23999'%3E%3Cpath d='M0 3.97L10 4.02L20 4.10L30 4.20L40 4.30L50 4.38L60 4.44L70 4.50L80 4.54L90 4.59L100 4.64L110 4.70L120 4.75L130 4.81L140 4.86L150 4.91L160 4.96L170 5.01L180 5.05L190 5.07L200 5.09L210 5.10L220 5.10L230 5.11L240 5.14L250 5.17L260 5.22L270 5.25L280 5.27L290 5.24L300 5.18L310 5.10L320 5.01L330 4.93L340 4.90L350 4.92L360 4.98L370 5.07L380 5.15L390 5.22L400 5.27L410 5.29L420 5.31L430 5.33L440 5.37L450 5.44L460 5.53L470 5.61L480 5.66L490 5.67L500 5.64L510 5.57L520 5.47L530 5.37L540 5.29L550 5.24L560 5.21L570 5.21L580 5.22L590 5.25L600 5.28L610 5.31L620 5.35L630 5.40L640 5.45L650 5.50L660 5.55L670 5.61L680 5.67L690 5.74L700 5.81L710 5.88L720 5.94L730 5.99L740 6.02L750 6.02L760 6.00L770 5.98L780 5.96L790 5.97L800 6.00L810 6.05L820 6.09L830 6.10L840 6.06L850 5.96L860 5.81L870 5.63L880 5.44L890 5.27L900 5.12L910 4.99L920 4.88L930 4.75L940 4.62L950 4.46L960 4.30L970 4.14L980 4.03L990 3.97L1000 3.97L1000 5.10L990 5.07L980 5.08L970 5.12L960 5.18L950 5.27L940 5.38L930 5.53L920 5.70L910 5.90L900 6.12L890 6.34L880 6.56L870 6.76L860 6.94L850 7.10L840 7.21L830 7.29L820 7.32L810 7.31L800 7.27L790 7.20L780 7.14L770 7.09L760 7.08L750 7.10L740 7.15L730 7.21L720 7.25L710 7.26L700 7.24L690 7.19L680 7.14L670 7.09L660 7.05L650 7.03L640 7.02L630 6.99L620 6.93L610 6.83L600 6.69L590 6.54L580 6.41L570 6.32L560 6.28L550 6.31L540 6.38L530 6.47L520 6.56L510 6.64L500 6.69L490 6.71L480 6.71L470 6.69L460 6.67L450 6.63L440 6.58L430 6.51L420 6.43L410 6.33L400 6.23L390 6.12L380 6.03L370 5.95L360 5.90L350 5.87L340 5.88L330 5.92L320 6.00L310 6.12L300 6.26L290 6.40L280 6.54L270 6.64L260 6.70L250 6.70L240 6.66L230 6.61L220 6.54L210 6.49L200 6.46L190 6.44L180 6.42L170 6.38L160 6.31L150 6.22L140 6.12L130 6.03L120 5.96L110 5.94L100 5.94L90 5.97L80 5.98L70 5.96L60 5.89L50 5.77L40 5.62L30 5.45L20 5.30L10 5.18L0 5.10Z' opacity='0.85'/%3E%3Cpath d='M180 6.72L194 6.64L208 6.72L222 6.72L236 6.68L250 6.64L264 6.62L279 6.61L293 6.59L307 6.55L321 6.50L335 6.46L349 6.46L363 6.52L377 6.61L391 6.70L405 6.76L419 6.75L433 6.68L447 6.55L461 6.37L476 6.17L490 5.98L504 5.81L518 5.67L532 5.56L546 5.48L560 5.71L560 5.78L546 6.20L532 6.33L518 6.44L504 6.54L490 6.64L476 6.76L461 6.93L447 7.11L433 7.26L419 7.33L405 7.32L391 7.25L377 7.16L363 7.10L349 7.07L335 7.07L321 7.06L307 7.03L293 7.00L279 6.98L264 6.98L250 7.01L236 7.06L222 7.09L208 7.09L194 7.06L180 6.77Z' opacity='0.35'/%3E%3C/svg%3E");
-  --subrayado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='8' viewBox='0 0 320 8' fill='%238c8c8c'%3E%3Cpath d='M0 3.30L8 3.20L16 3.18L24 3.27L32 3.38L40 3.36L48 3.26L56 3.19L64 3.07L72 2.87L80 2.78L88 2.93L96 3.15L104 3.24L112 3.28L120 3.36L128 3.38L136 3.32L144 3.28L152 3.33L160 3.37L168 3.38L176 3.33L184 3.19L192 3.06L200 3.09L208 3.23L216 3.37L224 3.57L232 3.86L240 4.05L248 3.99L256 3.84L264 3.80L272 3.77L280 3.68L288 3.62L296 3.63L304 3.58L312 3.44L320 3.30L320 4.37L312 4.56L304 4.57L296 4.57L288 4.70L280 4.89L272 5.02L264 5.15L256 5.26L248 5.25L240 5.09L232 4.83L224 4.53L216 4.27L208 4.16L200 4.14L192 4.09L184 4.04L176 4.12L168 4.21L160 4.19L152 4.22L144 4.42L136 4.63L128 4.66L120 4.59L112 4.52L104 4.39L96 4.20L88 4.07L80 4.05L72 4.09L64 4.18L56 4.23L48 4.18L40 4.07L32 4.07L24 4.13L16 4.13L8 4.17L0 4.37Z' opacity='0.9'/%3E%3Cpath d='M60 4.17L70 4.01L80 3.95L90 3.88L100 3.96L110 4.15L120 4.22L130 4.21L140 4.14L150 4.00L160 3.95L170 4.17L170 4.21L160 4.32L150 4.44L140 4.48L130 4.56L120 4.68L110 4.66L100 4.57L90 4.51L80 4.49L70 4.45L60 4.23Z' opacity='0.4'/%3E%3C/svg%3E");
-  --subrayado-seccion: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='10' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 4.75L5 4.51L9 4.24L12 4.21L16 4.12L20 4.02L24 3.92L27 3.84L31 3.76L35 3.68L39 3.56L42 3.39L46 3.19L50 2.98L54 2.80L58 2.69L61 2.64L65 2.65L69 2.68L73 2.72L76 2.74L80 2.75L84 2.91L88 3.09L91 3.29L95 3.50L99 3.68L99 3.85L95 3.88L91 3.92L88 4.01L84 4.14L80 4.31L76 4.35L73 4.36L69 4.33L65 4.27L61 4.21L58 4.18L54 4.21L50 4.29L46 4.41L42 4.54L39 4.65L35 4.74L31 4.82L27 4.91L24 5.05L20 5.22L16 5.41L12 5.59L9 5.71L5 5.48L1 5.15Z'/%3E%3Cpath d='M14 5.23L17 5.07L19 4.95L22 4.88L25 4.90L27 4.93L30 4.94L33 4.94L35 4.93L38 4.89L41 4.84L43 4.77L46 4.69L48 4.61L51 4.54L54 4.47L56 4.41L59 4.35L62 4.31L64 4.27L67 4.26L70 4.24L72 4.20L75 4.13L78 4.06L80 3.98L83 3.91L83 4.00L80 4.13L78 4.26L75 4.40L72 4.54L70 4.71L67 4.88L64 5.07L62 5.20L59 5.31L56 5.40L54 5.46L51 5.50L48 5.51L46 5.51L43 5.49L41 5.47L38 5.45L35 5.44L33 5.44L30 5.47L27 5.51L25 5.56L22 5.63L19 5.61L17 5.55L14 5.47Z' opacity='.6'/%3E%3C/svg%3E");
+  --subrayado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%238c8c8c'%3E%3Cpath d='M1.0 4.32L6.8 4.18L12.6 4.02L18.5 3.87L24.3 3.85L30.1 3.82L35.9 3.77L41.8 3.69L47.6 3.59L53.4 3.47L59.2 3.35L65.1 3.23L70.9 3.12L76.7 3.05L82.5 3.00L88.4 3.00L94.2 3.04L100.0 3.11L105.8 3.21L111.6 3.33L117.5 3.44L123.3 3.54L129.1 3.61L134.9 3.66L140.8 3.69L146.6 3.70L152.4 3.69L158.2 3.69L164.1 3.69L169.9 3.69L175.7 3.79L181.5 3.91L187.4 4.02L193.2 4.12L199.0 4.20L199.0 4.40L193.2 4.51L187.4 4.64L181.5 4.79L175.7 4.95L169.9 5.09L164.1 5.15L158.2 5.20L152.4 5.23L146.6 5.26L140.8 5.28L134.9 5.29L129.1 5.30L123.3 5.30L117.5 5.29L111.6 5.28L105.8 5.25L100.0 5.22L94.2 5.17L88.4 5.11L82.5 5.06L76.7 5.00L70.9 4.96L65.1 4.93L59.2 4.92L53.4 4.94L47.6 4.97L41.8 5.03L35.9 5.08L30.1 5.14L24.3 5.18L18.5 5.19L12.6 5.04L6.8 4.84L1.0 4.64Z' opacity='1'/%3E%3C/svg%3E");
+  --subrayado-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%238c8c8c'%3E%3Cpath d='M1.0 4.17L6.8 4.04L12.6 3.93L18.4 3.85L24.2 3.90L30.0 3.91L35.8 3.90L41.6 3.87L47.4 3.82L53.1 3.77L58.9 3.73L64.7 3.70L70.5 3.68L76.3 3.66L82.1 3.63L87.9 3.60L93.7 3.55L99.5 3.49L105.3 3.41L111.1 3.31L116.9 3.22L122.7 3.14L128.5 3.08L134.3 3.06L140.1 3.07L145.9 3.13L151.6 3.22L157.4 3.34L163.2 3.47L169.0 3.59L174.8 3.80L180.6 4.02L186.4 4.20L192.2 4.35L198.0 4.46L198.0 4.72L192.2 4.87L186.4 4.99L180.6 5.11L174.8 5.22L169.0 5.28L163.2 5.25L157.4 5.22L151.6 5.20L145.9 5.17L140.1 5.14L134.3 5.11L128.5 5.08L122.7 5.04L116.9 5.00L111.1 4.97L105.3 4.95L99.5 4.94L93.7 4.93L87.9 4.94L82.1 4.95L76.3 4.97L70.5 4.99L64.7 5.00L58.9 5.01L53.1 5.02L47.4 5.03L41.6 5.04L35.8 5.05L30.0 5.08L24.2 5.11L18.4 5.15L12.6 5.03L6.8 4.84L1.0 4.59Z' opacity='1'/%3E%3C/svg%3E");
+  --subrayado-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%238c8c8c'%3E%3Cpath d='M2.0 4.14L7.8 3.88L13.6 3.61L19.4 3.40L25.2 3.44L31.0 3.48L36.8 3.53L42.6 3.56L48.4 3.58L54.1 3.58L59.9 3.56L65.7 3.52L71.5 3.47L77.3 3.43L83.1 3.39L88.9 3.38L94.7 3.39L100.5 3.42L106.3 3.48L112.1 3.55L117.9 3.62L123.7 3.68L129.5 3.71L135.3 3.72L141.1 3.69L146.9 3.64L152.6 3.57L158.4 3.49L164.2 3.41L170.0 3.34L175.8 3.42L181.6 3.59L187.4 3.76L193.2 3.94L199.0 4.10L199.0 4.45L193.2 4.66L187.4 4.88L181.6 5.12L175.8 5.35L170.0 5.50L164.2 5.50L158.4 5.47L152.6 5.42L146.9 5.35L141.1 5.27L135.3 5.18L129.5 5.09L123.7 5.01L117.9 4.94L112.1 4.87L106.3 4.82L100.5 4.77L94.7 4.74L88.9 4.72L83.1 4.72L77.3 4.73L71.5 4.77L65.7 4.84L59.9 4.93L54.1 5.03L48.4 5.15L42.6 5.27L36.8 5.38L31.0 5.47L25.2 5.53L19.4 5.55L13.6 5.31L7.8 4.99L2.0 4.67Z' opacity='1'/%3E%3C/svg%3E");
+  --subrayado-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%238c8c8c'%3E%3Cpath d='M1.0 4.12L6.8 3.83L12.6 3.54L18.4 3.31L24.2 3.31L30.0 3.30L35.8 3.29L41.6 3.27L47.4 3.24L53.1 3.21L58.9 3.19L64.7 3.19L70.5 3.21L76.3 3.27L82.1 3.36L87.9 3.48L93.7 3.61L99.5 3.75L105.3 3.87L111.1 3.97L116.9 4.03L122.7 4.05L128.5 4.02L134.3 3.95L140.1 3.85L145.9 3.74L151.6 3.62L157.4 3.50L163.2 3.40L169.0 3.32L174.8 3.36L180.6 3.47L186.4 3.60L192.2 3.75L198.0 3.92L198.0 4.26L192.2 4.41L186.4 4.56L180.6 4.73L174.8 4.92L169.0 5.07L163.2 5.13L157.4 5.19L151.6 5.23L145.9 5.25L140.1 5.26L134.3 5.24L128.5 5.20L122.7 5.15L116.9 5.09L111.1 5.04L105.3 4.99L99.5 4.95L93.7 4.92L87.9 4.91L82.1 4.91L76.3 4.91L70.5 4.92L64.7 4.94L58.9 4.97L53.1 5.00L47.4 5.04L41.6 5.09L35.8 5.15L30.0 5.21L24.2 5.27L18.4 5.32L12.6 5.13L6.8 4.88L1.0 4.62Z' opacity='1'/%3E%3C/svg%3E");
+  --subrayado-seccion: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%23000'%3E%3Cpath d='M1.0 4.05L6.8 3.92L12.6 3.81L18.5 3.74L24.3 3.79L30.1 3.82L35.9 3.81L41.8 3.78L47.6 3.72L53.4 3.63L59.2 3.53L65.1 3.42L70.9 3.31L76.7 3.21L82.5 3.12L88.4 3.06L94.2 3.01L100.0 2.98L105.8 2.98L111.6 2.99L117.5 3.01L123.3 3.06L129.1 3.12L134.9 3.19L140.8 3.29L146.6 3.39L152.4 3.49L158.2 3.60L164.1 3.69L169.9 3.76L175.7 3.88L181.5 3.99L187.4 4.06L193.2 4.12L199.0 4.17L199.0 4.38L193.2 4.51L187.4 4.64L181.5 4.78L175.7 4.94L169.9 5.08L164.1 5.14L158.2 5.18L152.4 5.20L146.6 5.20L140.8 5.16L134.9 5.10L129.1 5.03L123.3 4.96L117.5 4.91L111.6 4.87L105.8 4.87L100.0 4.89L94.2 4.94L88.4 5.00L82.5 5.06L76.7 5.12L70.9 5.16L65.1 5.18L59.2 5.16L53.4 5.13L47.6 5.08L41.8 5.02L35.9 4.96L30.1 4.92L24.3 4.88L18.5 4.87L12.6 4.74L6.8 4.57L1.0 4.39Z' opacity='1'/%3E%3Cpath d='M30.0 5.57L34.3 5.43L38.6 5.32L42.9 5.24L47.2 5.25L51.5 5.27L55.8 5.30L60.1 5.32L64.4 5.34L68.6 5.34L72.9 5.34L77.2 5.33L81.5 5.31L85.8 5.29L90.1 5.27L94.4 5.26L98.7 5.26L103.0 5.27L107.3 5.28L111.6 5.30L115.9 5.32L120.2 5.33L124.5 5.34L128.8 5.34L133.1 5.33L137.4 5.31L141.6 5.29L145.9 5.26L150.2 5.24L154.5 5.23L158.8 5.26L163.1 5.32L167.4 5.37L171.7 5.42L176.0 5.47L176.0 5.57L171.7 5.63L167.4 5.70L163.1 5.81L158.8 5.93L154.5 6.05L150.2 6.12L145.9 6.18L141.6 6.23L137.4 6.26L133.1 6.28L128.8 6.29L124.5 6.28L120.2 6.28L115.9 6.27L111.6 6.26L107.3 6.25L103.0 6.24L98.7 6.23L94.4 6.21L90.1 6.17L85.8 6.14L81.5 6.09L77.2 6.04L72.9 5.99L68.6 5.94L64.4 5.90L60.1 5.87L55.8 5.86L51.5 5.86L47.2 5.87L42.9 5.90L38.6 5.86L34.3 5.81L30.0 5.75Z' opacity='0.7'/%3E%3C/svg%3E");
+  --subrayado-seccion-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%23000'%3E%3Cpath d='M1.0 3.96L6.8 3.79L12.6 3.59L18.5 3.41L24.3 3.38L30.1 3.36L35.9 3.34L41.8 3.33L47.6 3.33L53.4 3.34L59.2 3.37L65.1 3.39L70.9 3.41L76.7 3.42L82.5 3.42L88.4 3.39L94.2 3.35L100.0 3.31L105.8 3.26L111.6 3.22L117.5 3.20L123.3 3.21L129.1 3.25L134.9 3.32L140.8 3.40L146.6 3.50L152.4 3.60L158.2 3.68L164.1 3.73L169.9 3.75L175.7 3.80L181.5 3.89L187.4 3.97L193.2 4.08L199.0 4.19L199.0 4.52L193.2 4.68L187.4 4.81L181.5 4.90L175.7 4.95L169.9 4.94L164.1 4.87L158.2 4.80L152.4 4.74L146.6 4.70L140.8 4.66L134.9 4.64L129.1 4.63L123.3 4.63L117.5 4.65L111.6 4.69L105.8 4.75L100.0 4.83L94.2 4.93L88.4 5.04L82.5 5.16L76.7 5.28L70.9 5.37L65.1 5.45L59.2 5.49L53.4 5.49L47.6 5.45L41.8 5.38L35.9 5.29L30.1 5.19L24.3 5.09L18.5 5.00L12.6 4.76L6.8 4.52L1.0 4.31Z' opacity='1'/%3E%3Cpath d='M12.0 5.57L15.8 5.49L19.5 5.39L23.3 5.30L27.1 5.30L30.8 5.31L34.6 5.31L38.4 5.32L42.1 5.32L45.9 5.32L49.6 5.32L53.4 5.31L57.2 5.30L60.9 5.30L64.7 5.29L68.5 5.28L72.2 5.27L76.0 5.26L79.8 5.25L83.5 5.24L87.3 5.23L91.1 5.22L94.8 5.22L98.6 5.21L102.4 5.22L106.1 5.23L109.9 5.25L113.6 5.29L117.4 5.34L121.2 5.38L124.9 5.47L128.7 5.57L132.5 5.65L136.2 5.73L140.0 5.79L140.0 5.92L136.2 5.97L132.5 6.01L128.7 6.03L124.9 6.05L121.2 6.05L117.4 5.99L113.6 5.94L109.9 5.89L106.1 5.86L102.4 5.83L98.6 5.83L94.8 5.85L91.1 5.89L87.3 5.95L83.5 6.02L79.8 6.10L76.0 6.18L72.2 6.25L68.5 6.30L64.7 6.33L60.9 6.34L57.2 6.33L53.4 6.31L49.6 6.28L45.9 6.25L42.1 6.22L38.4 6.19L34.6 6.17L30.8 6.15L27.1 6.13L23.3 6.11L19.5 6.00L15.8 5.87L12.0 5.75Z' opacity='0.7'/%3E%3C/svg%3E");
+  --subrayado-seccion-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none' fill='%23000'%3E%3Cpath d='M1.0 4.07L6.8 3.89L12.6 3.67L18.5 3.45L24.3 3.42L30.1 3.40L35.9 3.38L41.8 3.38L47.6 3.37L53.4 3.36L59.2 3.33L65.1 3.30L70.9 3.25L76.7 3.20L82.5 3.14L88.4 3.09L94.2 3.07L100.0 3.07L105.8 3.11L111.6 3.18L117.5 3.28L123.3 3.41L129.1 3.53L134.9 3.65L140.8 3.75L146.6 3.82L152.4 3.84L158.2 3.83L164.1 3.78L169.9 3.71L175.7 3.72L181.5 3.78L187.4 3.86L193.2 3.97L199.0 4.08L199.0 4.40L193.2 4.59L187.4 4.76L181.5 4.92L175.7 5.04L169.9 5.09L164.1 5.04L158.2 4.99L152.4 4.93L146.6 4.87L140.8 4.83L134.9 4.79L129.1 4.76L123.3 4.75L117.5 4.74L111.6 4.74L105.8 4.75L100.0 4.77L94.2 4.80L88.4 4.85L82.5 4.91L76.7 4.99L70.9 5.08L65.1 5.17L59.2 5.27L53.4 5.35L47.6 5.41L41.8 5.44L35.9 5.43L30.1 5.39L24.3 5.32L18.5 5.23L12.6 4.94L6.8 4.65L1.0 4.41Z' opacity='1'/%3E%3Cpath d='M64.0 5.76L67.8 5.67L71.5 5.58L75.3 5.50L79.1 5.49L82.8 5.48L86.6 5.46L90.4 5.43L94.1 5.39L97.9 5.35L101.6 5.30L105.4 5.26L109.2 5.22L112.9 5.19L116.7 5.18L120.5 5.17L124.2 5.17L128.0 5.18L131.8 5.20L135.5 5.22L139.3 5.24L143.1 5.25L146.8 5.26L150.6 5.26L154.4 5.26L158.1 5.27L161.9 5.27L165.6 5.29L169.4 5.31L173.2 5.34L176.9 5.42L180.7 5.52L184.5 5.60L188.2 5.66L192.0 5.70L192.0 5.81L188.2 5.90L184.5 6.00L180.7 6.09L176.9 6.20L173.2 6.27L169.4 6.28L165.6 6.28L161.9 6.26L158.1 6.25L154.4 6.23L150.6 6.21L146.8 6.20L143.1 6.18L139.3 6.17L135.5 6.15L131.8 6.13L128.0 6.10L124.2 6.07L120.5 6.02L116.7 5.98L112.9 5.93L109.2 5.89L105.4 5.87L101.6 5.87L97.9 5.89L94.1 5.92L90.4 5.98L86.6 6.05L82.8 6.11L79.1 6.18L75.3 6.23L71.5 6.18L67.8 6.09L64.0 5.97Z' opacity='0.7'/%3E%3C/svg%3E");
 }
 
 /* ---------- 3. Base ---------- */
@@ -143,7 +141,6 @@ body {
   font-size: 1.3rem;
   font-weight: 300;      /* versión fina de la letra: más liviana para leer */
   letter-spacing: -0.025em;   /* letras más juntas (Kalam viene muy espaciada) */
-  font-feature-settings: "calt" 1;   /* alterna las formas de cada letra (sin esto, letter-spacing lo apaga) */
   word-spacing: -0.04em;
   line-height: 1.75;
 }
@@ -158,7 +155,7 @@ html.cambiando-idioma body { visibility: hidden; }
 body { min-height: 100vh; display: flex; flex-direction: column; }
 /* La página nunca se corre hacia los lados. Varias piezas salen a propósito de la columna
    de texto (títulos que sobresalen a la izquierda, portadas de Fotos inclinadas y que
-   crecen al pasar el mouse, fotos ocultas a los lados, Anuario y tablero más anchos). Si
+   crecen al pasar el mouse, fotos ocultas a los lados, Anuario más ancho). Si
    alguna pasa el borde de la ventana (ventana angosta, zoom del navegador), lo que sobra
    se recorta en vez de abrir un desplazamiento horizontal. (Guía §9, «Otros ajustes».) */
 html, body { overflow-x: clip; }
@@ -166,19 +163,22 @@ body > header.sitio, body > main, body > footer.sitio { width: 100%; }
 body > main { flex: 1 0 auto; min-height: calc(100vh + var(--bajar-pie) / 2); }
 main.columna { padding-top: 3rem; padding-bottom: calc(1rem + var(--bajar-pie)); }
 
-/* Enlaces: subrayados a lápiz. 0.33em = qué tan cerca de la letra va el trazo (más alto = más
-   arriba). Cada enlace empieza en otra parte del trazo (--desde), para que no salgan iguales.
-   Al pasar el mouse se repasa: una segunda línea encima. */
+/* Enlaces: subrayados a lápiz. Cada uno es un solo trazo, del largo del enlace (si el enlace sigue
+   en otro renglón, el trazo también). 0.33em = qué tan cerca de la letra va (más alto = más arriba).
+   Se turnan cuatro trazos (--este), según el lugar del enlace y el de su párrafo o renglón de lista,
+   para que no salgan iguales. Al pasar el mouse se repasa: otro
+   trazo encima (--repaso). */
 a {
+  --este: var(--subrayado); --repaso: var(--subrayado-2);
   color: var(--grafito-fuerte); text-decoration: none;
-  background: var(--subrayado) var(--desde, 0px) calc(100% - 0.33em + 4px) / 320px 8px repeat-x;
+  background: var(--este) 0 calc(100% - 0.33em + 5px) / 100% 10px no-repeat;
 }
-a:nth-of-type(2n) { --desde: -87px; }
-a:nth-of-type(3n) { --desde: -171px; }
-a:nth-of-type(5n) { --desde: -246px; }
+a:nth-of-type(4n+2), :is(p, li):nth-child(4n+2) > a:first-of-type { --este: var(--subrayado-2); --repaso: var(--subrayado-3); }
+a:nth-of-type(4n+3), :is(p, li):nth-child(4n+3) > a:first-of-type { --este: var(--subrayado-3); --repaso: var(--subrayado-4); }
+a:nth-of-type(4n), :is(p, li):nth-child(4n) > a:first-of-type { --este: var(--subrayado-4); --repaso: var(--subrayado); }
 a:where(:hover) {
-  background-image: var(--subrayado), var(--subrayado);
-  background-position: var(--desde, 0px) calc(100% - 0.33em + 4px), calc(var(--desde, 0px) - 130px) calc(100% - 0.33em + 5px);
+  background-image: var(--este), var(--repaso);
+  background-position: 0 calc(100% - 0.33em + 5px), 0 calc(100% - 0.33em + 6px);
 }
 a.ampliable { background-image: none; }   /* las fotos no se subrayan */
 
@@ -233,8 +233,7 @@ header.sitio {
 /* .derecha agrupa el menú y los botones */
 .derecha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.6rem; margin-left: auto; }
 .menu { display: flex; flex-wrap: wrap; gap: 0.2rem 1.3rem; }
-.menu a { color: var(--grafito); text-decoration: none; background-image: none; font-size: 1.25rem; transition: color 0.2s; }
-.menu a:hover { background-image: var(--subrayado); }
+.menu a { position: relative; color: var(--grafito); text-decoration: none; background-image: none; font-size: 1.25rem; transition: color 0.2s; }
 
 /* Botones de idioma (ES/EN) y de tema (lámpara) */
 .controles { display: flex; align-items: center; gap: 0.8rem; }
@@ -321,7 +320,7 @@ body.desplazado .menu-boton { opacity: 1; pointer-events: auto; }
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 .menu-flotante .nombre { font-size: 1.5rem; }
-.menu-flotante .menu { flex-direction: column; margin: 0; }
+.menu-flotante .menu { flex-direction: column; align-items: flex-start; margin: 0; }
 
 /* ---------- 6. Títulos principales: alineados a la izquierda con el nombre ----------
    10rem es cuánto sobresalen; aparece varias veces en este archivo (busca «min(10rem»)
@@ -412,20 +411,22 @@ header.entrada.con-imagen {
 .menu a[aria-current],
 .seccion .menu a[aria-current] {
   color: var(--grafito-fuerte);
-  position: relative; background-image: none;
 }
-/* Su subrayado: el trazo se estira al ancho de la palabra y toma el color del texto */
-.menu a[aria-current]::after {
+/* El subrayado del menú, igual para la sección actual y para la que señala el mouse: el trazo se
+   estira al ancho de la palabra y toma el color del texto */
+.menu a[aria-current]::after, .menu a:hover::after, .menu a:focus-visible::after {
   content: ""; position: absolute; left: -0.15em; right: -0.15em; bottom: 0.02em; height: 0.5em;
-  background: var(--grafito); -webkit-mask: var(--subrayado-seccion) center / 100% 100% no-repeat; mask: var(--subrayado-seccion) center / 100% 100% no-repeat;
+  background: var(--grafito); -webkit-mask: var(--del-menu, var(--subrayado-seccion)) center / 100% 100% no-repeat; mask: var(--del-menu, var(--subrayado-seccion)) center / 100% 100% no-repeat;
 }
+.menu a:nth-child(3n+2) { --del-menu: var(--subrayado-seccion-2); }
+.menu a:nth-child(3n) { --del-menu: var(--subrayado-seccion-3); }
 
 /* ---------- 9. Listas de entradas (layouts/_default/list.html) ---------- */
 h2.anio { font-size: 1.7rem; color: var(--tenue); }
 .lista { list-style: none; padding: 0; }
 .lista li { margin: 0 0 1rem; }
 .lista a { font-size: 1.35rem; text-decoration: none; background-image: none; }
-.lista a:hover { background-image: var(--subrayado); }
+.lista a:hover { background-image: var(--este); }
 .lista time { font-size: 1.05rem; margin-left: 0.5rem; white-space: nowrap; }
 .lista .resumen { display: block; font-size: 1.1rem; line-height: 1.45; }
 
@@ -468,7 +469,7 @@ h1.titulo-imagen.circulo svg, h1.titulo-imagen.circulo img { clip-path: circle(5
   background: var(--linea-lapiz) top / 1000px 12px repeat-x;
 }
 .vecinos a { text-decoration: none; background-image: none; color: var(--grafito); }
-.vecinos a:hover { background-image: var(--subrayado); }
+.vecinos a:hover { background-image: var(--este); }
 .toc { font-size: 1.1rem; }
 
 /* ---------- 11. Citas, teoremas, código y tablas (Guía §3) ---------- */
@@ -732,9 +733,6 @@ figure.secuencia-bloque { margin: 0; }
 .album.circulo .album-titulo { inset: 0; border-radius: 50%; }
 /* Tamaño propio (portada_ancho: en el encabezado del álbum): manda también en el celular */
 .album.con-ancho { --ancho-foto: var(--ancho-propio) !important; }
-/* Portada invisible hasta pasar el mouse (portada_oculta: true); con el teclado, al llegar con Tab */
-.album.oculta { opacity: 0; transition: opacity var(--aparecer-oculto) ease-in-out, transform var(--enderezar) ease, box-shadow var(--enderezar) ease; }
-.album.oculta:hover, .album.oculta:focus-visible { opacity: 1; }
 /* Título centrado sobre la portada */
 .album-titulo {
   position: absolute; inset: 0.55rem;
@@ -750,6 +748,9 @@ figure.secuencia-bloque { margin: 0; }
   .album { --ancho-foto: 42vw !important; }
   .album-titulo { font-size: 1.5rem; }
 }
+/* Portada invisible hasta pasar el mouse (portada_oculta: true); con el teclado, al llegar con Tab */
+.album.oculta { opacity: 0; transition: opacity var(--aparecer-oculto) ease-in-out, transform var(--enderezar) ease, box-shadow var(--enderezar) ease; }
+.album.oculta:hover, .album.oculta:focus-visible { opacity: 1; }
 
 /* ---------- 15. Visor (partials/visor.html · sitio.js «Visor», Guía §6) ---------- */
 .visor { position: fixed; inset: 0; z-index: 100; background: rgba(24, 24, 24, 0.95); }
@@ -1047,142 +1048,7 @@ h1.titulo-imagen.circulo svg.reloj-meses { clip-path: none; filter: none; }   /*
   .anuario { --columnas: 3; gap: 2.6rem 0; }
 }
 
-/* ---------- 24. Tablero de detective (partials/tablero.html, Guía §6) ----------
-   Fotos sueltas y notas clavadas con chinchetas (solo las notas llevan chincheta), un poco
-   torcidas, sobre el fondo de la página.
-   Las fotos se ven en blanco y negro hasta pasar el mouse, como en todo el blog.
-     --columnas      = piezas por fila (4; 2 en el celular)
-     gap             = espacio entre piezas
-     .tablero-nota   = los papeles de texto; .papel-1, -2, -3 son sus tres colores
-     -webkit-line-clamp: 7 = cuántas líneas de la nota se ven antes de ampliarla
-     .tablero-nota-ampliada = la nota abierta en grande */
-.tablero {
-  position: relative; --columnas: 4;
-  display: grid; grid-template-columns: repeat(var(--columnas), 1fr);
-  gap: 3.5rem 2.6rem; padding: 1.5rem 0.5rem 3rem; align-items: start;
-}
-.tablero-pieza {
-  position: relative; z-index: 2; margin: 0;
-  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--giro, 0deg));
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
-}
-.tablero-pieza.grande { grid-column: span 2; }
-/* Estampillas: cada foto del tablero es una estampilla.
-     --estampilla  = ancho de la estampilla (10.5rem; las «grande», 17rem)
-     --dientes     = separación entre perforaciones (12px); --hueco = su radio (3.6px)
-     padding       = el margen de papel (el de abajo es más alto para el nombre)
-     .estampilla a = el marco fino alrededor de la imagen
-   La sombra va en la figura (drop-shadow) porque la estampilla está recortada (mask). */
-.tablero-foto {
-  box-shadow: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
-  width: min(100%, var(--estampilla, 10.5rem)); justify-self: center;
-}
-.tablero-foto.grande { --estampilla: 17rem; }
-/* Dos recortes anidados, cada uno anclado a sus bordes, para que las perforaciones caigan
-   siempre justo en el filo: .estampilla hace las de los lados y .estampilla-papel las de
-   arriba y abajo. El paso de transparente a opaco dura 1.2px para que el borde salga liso. */
-.estampilla {
-  --dientes: 12px; --hueco: 3.6px;
-  --perforacion: transparent calc(var(--hueco) - 0.6px), #000 calc(var(--hueco) + 0.6px);
-  -webkit-mask:
-    radial-gradient(circle at 0 50%, var(--perforacion)) 0 50% / 51% var(--dientes) repeat-y,
-    radial-gradient(circle at 100% 50%, var(--perforacion)) 100% 50% / 51% var(--dientes) repeat-y;
-          mask:
-    radial-gradient(circle at 0 50%, var(--perforacion)) 0 50% / 51% var(--dientes) repeat-y,
-    radial-gradient(circle at 100% 50%, var(--perforacion)) 100% 50% / 51% var(--dientes) repeat-y;
-  position: relative; filter: grayscale(1); transition: filter var(--gris-a-color) ease;
-}
-.estampilla-papel {
-  position: relative; background: #f3eee0; padding: 12px 12px 30px;
-  -webkit-mask:
-    radial-gradient(circle at 50% 0, var(--perforacion)) 50% 0 / var(--dientes) 51% repeat-x,
-    radial-gradient(circle at 50% 100%, var(--perforacion)) 50% 100% / var(--dientes) 51% repeat-x;
-          mask:
-    radial-gradient(circle at 50% 0, var(--perforacion)) 50% 0 / var(--dientes) 51% repeat-x,
-    radial-gradient(circle at 50% 100%, var(--perforacion)) 50% 100% / var(--dientes) 51% repeat-x;
-}
-.estampilla .marco { display: block; padding: 3px; border: 1px solid #2d3a6b; box-shadow: 0 0 0 3px #f3eee0, 0 0 0 4px rgba(45, 58, 107, 0.5); }
-.tablero-foto img { display: block; width: 100%; height: auto; }
-.tablero-foto:hover .estampilla, .tablero-foto:focus-within .estampilla { filter: none; }
-.tablero-foto:hover img, .tablero-foto:focus-within img { filter: none; }   /* toda la foto, no solo la imagen */
-.chincheta {
-  position: absolute; z-index: 4; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px;
-  border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7b6b, #b3221a 60%, #6d120d);
-  box-shadow: 1px 4px 4px rgba(0, 0, 0, 0.35);
-}
-.tablero-etiqueta, .tablero-nota-titulo { text-transform: uppercase; }
-.tablero-nota-titulo { font-family: "Courier New", Courier, monospace; letter-spacing: 0.06em; color: #2a2a2a; }
-.tablero-etiqueta {
-  position: absolute; left: 12px; right: 12px; bottom: 9px; text-align: center;
-  font-family: Georgia, "Times New Roman", serif; font-size: 0.62rem; line-height: 1.2; letter-spacing: 0.14em;
-  color: #2d3a6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-/* fotos_ocultas: true → cada foto es invisible hasta pasar el mouse (o tocarla); al
-   aparecer, toma color, como siempre. Para que se insinúen
-   apenas, cambia opacity: 0 por 0.06. */
-.tablero.fotos-ocultas .tablero-foto { opacity: 0; transition: opacity var(--aparecer-oculto) ease-in-out; }
-.tablero.fotos-ocultas .tablero-foto:hover, .tablero.fotos-ocultas .tablero-foto:focus-within { opacity: 1; }
-/* Notas: papeles con texto a máquina */
-.tablero-nota { padding: 1.2em 1.1em 1em; color: #2a2a2a; font-size: 1rem; }
-.tablero-nota.papel-1 { background: #f3ecd8; }
-.tablero-nota.papel-2 { background: #f6e7a8; }
-.tablero-nota.papel-3 { background: #eef1f3 repeating-linear-gradient(transparent 0 1.38em, rgba(60, 90, 150, 0.22) 1.38em calc(1.38em + 1px)); }
-.tablero-nota-abrir { display: block; cursor: zoom-in; outline-offset: 4px; }
-.tablero-nota-titulo { font-size: 0.95em; font-weight: 700; margin: 0 0 0.5em; }
-.tablero-nota .tablero-nota-texto {
-  font-family: "Courier New", Courier, monospace; font-size: 0.95em; line-height: 1.45;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden;
-}
-.tablero-nota .tablero-nota-texto p { margin: 0 0 0.5em; }
-.tablero-nota:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
-/* Blanco y negro, como las fotos: las notas y sus chinchetas van en grises y toman color
-   al pasar el mouse. La nota ampliada se ve a color. */
-.tablero-nota, .tablero-pieza .chincheta { filter: grayscale(1); transition: filter var(--gris-a-color) ease; }
-.tablero-nota:hover, .tablero-nota:focus-within,
-.tablero-pieza:hover .chincheta, .tablero-pieza:focus-within .chincheta,
-.tablero-nota-ampliada .tablero-nota, .tablero-nota-ampliada .chincheta { filter: none; }
-/* La nota ampliada (un <dialog>): la misma nota del tablero, agrandada y con el texto
-   completo. sitio.js («Tablero», AUMENTO) le da el ancho y el tamaño de letra para que
-   se vea igual que en el tablero, solo que más grande. */
-.tablero-nota-ampliada {
-  max-width: 92vw; max-height: none; overflow: visible; border: 0; padding: 0;
-  background: none; color: #2a2a2a;
-}
-.tablero-nota-ampliada::backdrop { background: rgba(20, 18, 15, 0.7); }
-.tablero-nota-ampliada .tablero-nota {
-  position: relative; transform: rotate(var(--giro)); font-size: 1em;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-}
-.tablero-nota-ampliada .chincheta { width: 1em; height: 1em; margin-left: -0.5em; top: -0.45em; }
-.tablero-nota-ampliada .tablero-nota-texto { display: block; -webkit-line-clamp: none; max-height: 75vh; overflow: auto; }
-.tablero-nota-cerrar {
-  position: absolute; top: 0.3rem; right: 0.5rem; border: 0; background: none;
-  font-size: 1rem; color: #555; cursor: pointer;
-}
-/* regadas: true → las estampillas se riegan por todo el tablero (cada una en su casilla
-   de 7 columnas, corrida al azar) y pueden quedar unas encima de otras; las notas quedan
-   fijas, repartidas en 3 columnas y siempre encima. Alto del tablero: --alto (lo calcula
-   la plantilla: 9rem por fila de estampillas).
-     width de .tablero.regadas .tablero-foto = tamaño de cada estampilla (hasta 8rem,
-     siempre más pequeña que las notas) */
-.tablero.regadas { display: block; position: relative; height: var(--alto, 40rem); padding: 0; margin: calc(2rem * var(--espacio)) 0 calc(3rem * var(--espacio)); }
-.tablero.regadas .tablero-foto { position: absolute; width: clamp(4.5rem, 12%, 8rem); }
-.tablero.regadas .tablero-foto:hover, .tablero.regadas .tablero-foto:focus-within { z-index: 9 !important; }
-.tablero-notas {
-  position: absolute; inset: 0; z-index: 10; pointer-events: none;
-  display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-around; justify-items: center; align-items: start;
-}
-.tablero-notas .tablero-nota { pointer-events: auto; width: min(15rem, 92%); }
-/* ampliar: false → las notas no se abren: muestran todo su texto */
-.tablero-nota.completa .tablero-nota-texto { display: block; -webkit-line-clamp: none; overflow: visible; }
-.tablero-nota-fija { outline-offset: 4px; }
-.estampilla span.marco { outline-offset: 2px; }
-@media (max-width: 48rem) {
-  .tablero { --columnas: 2; gap: 2.5rem 1.4rem; }
-  .tablero-notas { grid-template-columns: 1fr; }
-}
-
-/* ---------- 25. Palabras tachadas ----------
+/* ---------- 24. Palabras tachadas ----------
    ~~así~~ en el texto, o <del class="doble">, "rayado" o "garabato" para otros tachones.
    Una corrección pegada al tachón, <del>mal</del><ins>bien</ins>, se escribe más arriba.
    Son para palabras o frases cortas: lo tachado no se parte entre dos líneas.

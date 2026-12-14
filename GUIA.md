@@ -187,7 +187,6 @@ Sin ninguna de estas líneas, el álbum es **normal**: una foto debajo de otra, 
 | `secuencia: "una"` | Una sola foto a la vez, con su texto debajo | `nuevo-album` |
 | `muro: 6` o `muro: 9` | Seis o nueve fotos por página, en filas de tres | — |
 | `anuario: true` | Doce ventanas, una por mes | `anuario` |
-| `tablero: true` | Tablero de detective: estampillas y notas | `maquinas-y-sombras` |
 
 ### Fotos de un álbum con descripción
 
@@ -302,30 +301,6 @@ Portada en la página Fotos (en cualquier álbum): `portada_forma: "circulo"` (r
 
 Un álbum puede tener de portada un `portada.svg` (vectorial): se ve nítido a cualquier tamaño, admite transparencias y se edita en Inkscape. Si hay un `portada.svg`, manda sobre `portada.jpg` o `.png`. Convierte los textos en trazos (Inkscape: *Trayecto → Objeto a trayecto*) para que se vean igual en todos los computadores, o déjalos como texto con `font-family="Caveat"` o `"Kalam"`: si el SVG tiene textos, se pone dentro de la página y usa la letra del blog (así está el reloj del Anuario). Así están el Anuario y «Máquinas y sombras». Detalles en la guía PDF, §6.
 
-### Álbum tablero de detective
-
-Con `tablero: true` las fotos quedan sueltas, con aspecto de estampilla (borde dentado, margen de papel, marco fino y su nombre abajo), y tus notas, clavadas con chinchetas; todas un poco torcidas. Todo va en blanco y negro y cada pieza toma color al pasar el mouse. Las notas muestran el comienzo y se amplían con un clic, igual que en el tablero pero más grandes y con el texto completo (`AUMENTO` en la parte «Tablero» de `sitio.js`).
-
-```yaml
-tablero: true
-fotos_ocultas: true                 # opcional: fotos invisibles hasta pasar el mouse
-regadas: true                       # opcional: estampillas regadas (pueden encimarse); notas fijas encima
-ampliar: false                      # opcional: nada se amplía con un clic (las notas muestran todo su texto)
-resources:
-  - src: "02-farola.jpg"
-    title: "Estampilla 2"             # nombre, abajo en la estampilla
-    params:
-      id: "farola"                    # nombre para poner notas después de ella (por defecto, el archivo sin extensión)
-      grande: true                    # dos columnas
-notas:
-  - id: "nota-1"
-    titulo: "El sospechoso"           # opcional
-    texto: "Markdown; \n\n = párrafo nuevo"
-    despues: "farola"                 # va después de esa foto o nota (sin él, al final)
-```
-
-Ejemplo: `content/fotos/maquinas-y-sombras/` (borrador). Plantilla: `layouts/partials/tablero.html`; apariencia: bloque 24 de `style.css`; notas ampliadas: parte «Tablero» de `static/js/sitio.js`. Detalles en la guía PDF, §6.
-
 ### Pie de página
 
 Va en una sola línea y no se ve al llegar al final: hay que seguir bajando. Cuánto más, lo dice `--bajar-pie: 60vh`, al principio de `static/css/style.css` (`100vh` lo aleja más; `0vh` lo deja justo al final). Su tamaño es `font-size: 1.2rem` en `footer.sitio`.
@@ -409,11 +384,11 @@ También al principio de `style.css`. Más alto = más lento.
 
 Todo está en el bloque 4 de `style.css`; el movimiento, en `static/js/sitio.js`.
 
-### Letra a mano y subrayados
+### Letra y subrayados
 
-- **Letra:** el texto usa una versión propia de Kalam y los títulos una de Caveat (`--letra` y `--letra-titulos`). Están en `static/fonts` y tienen cinco formas de cada letra, que se alternan solas para que no haya dos iguales seguidas. Para más o menos caos, cambia `CAOS` en `herramientas/letra-a-mano.py` y córrelo (las instrucciones están al principio del archivo).
+- **Letra:** el texto usa Kalam y los títulos Caveat (`--letra` y `--letra-titulos` en `style.css`), servidas por Bunny Fonts desde `layouts/partials/head.html`.
 - **Grano de lápiz de los títulos:** es el filtro `lapiz` de `layouts/_default/baseof.html`; para quitarlo, borra las líneas `filter: url(#lapiz);` de `style.css`.
-- **Subrayados y líneas:** son dibujos guardados en variables de `style.css`: `--subrayado` (enlaces), `--subrayado-seccion` (sección actual del menú) y `--linea-lapiz` (líneas que separan).
+- **Subrayados y líneas:** son dibujos guardados en variables de `style.css`: `--subrayado` y `-2`, `-3`, `-4` (enlaces: trazos derechos que se turnan y se estiran al largo de cada uno), `--subrayado-seccion` y `-2`, `-3` (menú) y `--linea-lapiz` (líneas que separan).
 
 ### Palabras tachadas
 

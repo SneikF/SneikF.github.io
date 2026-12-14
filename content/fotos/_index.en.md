@@ -1,4 +1,4 @@
 ---
 title: "Photos"
-description: "Realities I hunt."
+description: "Realities I crop"
 ---

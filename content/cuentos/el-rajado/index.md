@@ -2,8 +2,7 @@
 title: "El rajado"
 date: 2026-11-28
 description: "Idea original de Javier Martínez Huartos sobre un chisme de barrio"
-# imagen: "ventana.jpg"
-draft: true
+draft: false
 ---
 {{< izquierda >}}
 *Propuesta en el taller de cuento Échame un cuento, del profe Alejo y la biblioteca de la UNAL. Idea original de Javier Martínez Huartos sobre un chisme de barrio*
@@ -28,6 +27,8 @@ draft: true
 
 Helena entra a trabajar en la carnicería del gordo convencida de que, para salir de pobres, lo mejor es secuestrar a alguien, pedir un rescate, robar un banco o perseguir a un rico hasta la casa y vaciar hasta el basurero; trabajar no lleva a ningún lado.
 
+Al principio debe hacer de todo: limpiar, atender clientes, recibir pedidos, inluso aprende a retirar costillas y solomillos en corte limpio; luego pasa a manejar la bodega y las cuentas, es ahí donde suele estar don Rubén.
+
 
 2
 
@@ -47,7 +48,7 @@ Así, después de pasar revista, dieron el primer golpe. Helena sorprendida, sen
 
 -- Vámonos para mi casa, vámonos antes de que pase algo más.
 
-A eso pasaron las citas: primero un helado y caminar por el barrio, mira que por allá pasa el bus y este parque está más solo que el primero, no, por ahí nos agarran, mejor por aquí. No hay ningún policía, créeme, ya le hemos dado tres vueltas a este barrio. Mira, esa mujer va sola y por aquí no hay nadie, ¿la seguimos agarrados de la mano? Otro golpe; perra malparida, páseme todo, le entierro esta mierda si grita otra vez y no me haga pasarle las uñas por esa carita de zorra que tiene. Correr disimuladamente, como dos enamorados que se divierten en la noche, colarse en el bus y acordar dónde vender lo trabajado.
+A eso pasaron las citas: primero un helado y caminar por el barrio, mira que por allá pasa el bus y este parque está más solo que el primero, no, por ahí nos agarran, mejor por aquí. No hay ningún policía, créeme, ya le hemos dado tres vueltas a este barrio. Mira, esa mujer va sola y por aquí no hay nadie, ¿la seguimos agarrados de la mano? Otro golpe; perra malparida, páseme todo, le entierro esta mierda si grita otra vez. Correr disimuladamente, como dos enamorados que se divierten en la noche, colarse en el bus y acordar dónde vender lo trabajado.
 
 -- Lorenzo, esto no alcanza para nada. Trabajando en esto vamos a seguir igual, tenemos que hacer algo más.
 
@@ -66,7 +67,7 @@ Helena va de falda al trabajo y mientras viste el uniforme y las botas blancas, 
 
 Don Rubén se acerca, la acorrala y del bolsillo saca una delgada cadena.
 
--- Mire Helenita, le traje esta piedrita --le dice mientras le pasa las manos por el cuello.
+-- Mire Helenita, le traje esta piedrita --le dice mientras le pasa las manos por el cuello --se me hace que usted y yo sabemos valorar los tesoritos.
 
 -- No tenía por qué don Rubén --y el estómago le da vueltas, se aprieta. Don Rubén le da un beso en la mejilla y la sostiene de la cintura; ella siente cómo van bajando unas pequeñas manos, bajan hasta tocar sus caderas. 
 
@@ -118,9 +119,9 @@ Lorenzo está a dos carros de distancia y en su pequeño baúl lleva el otro cas
 
 -- Lleguemos primero a la finca, ya ha pasado más de una hora, ¿no dijiste que eso nos demorabamos?
 
--- Sí, ya pasamos la mitad del camino. Pero es que usted tiene esa faldita y yo ya no aguanto-- a Helena se le revuelve el estómago de ver cómo se le voltean los labios y cómo se pone nervioso y de sentir esa mano pequeña y gorda sobre sus muslos, casi intentándole subir la falda.
+-- Sí, ya pasamos la mitad del camino. Pero es que usted tiene esa faldita y yo ya no aguanto --a Helena se le revuelve el estómago de ver cómo se le voltean los labios y cómo se pone nervioso y de sentir esa mano pequeña y gorda sobre sus muslos, casi intentándole subir la falda.
 
--- No, don Rubén, espere un poquito y no se me desconcentre, yo también quiero llegar --dice Helena, mientras lo aparta y sostiene el borde de su falda-- si sigue así me va tocar sentarme atrás hasta que lleguemos.
+-- No, don Rubén, espere un poquito y no se me desconcentre, yo también quiero llegar --dice Helena, mientras lo aparta y sostiene el borde de su falda --si sigue así me va tocar sentarme atrás hasta que lleguemos.
 
 -- No, tampoco hasta allá, discúlpeme ¿sí?, mire que ya casi llegamos.
 
@@ -162,6 +163,6 @@ Suena un portazo y de un empujón don Rubén saca a Helena del cuarto y al insta
 
 -- Pero uno no se traga los billetes, no sirve de nada.
 
--- ¿Pero entonces qué se tragó? A lo mejor se tragó una piedra de estas que me regaló --se miraron y enseguida eqstaban de acuerdo.
+-- ¿Pero entonces qué se tragó? A lo mejor se tragó una piedra de estas que me regaló --y con una mirada se pusieron de acuerdo.
 
 Primero le metieron las manos en la garganta, pero no salió nada. Luego lo voltearon boca abajo y lo sacudieron para ver si escupía algo y tampoco, solo una baba blanca. Después Helena se agarró el pelo y contuvo las arcadas; le quitaron la camisa y con el mismo machete le abrieron la piel: Helena recordando los cortes de la carnicería y Lorenzo pálido como las tripas que iban saliendo, pero nada. Toda la casa revuelta, todas las tripas afuera y un aire espeso y oxidado. Don Rubén rajado en canal y en las tripas no había nada.

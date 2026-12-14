@@ -8,8 +8,6 @@
        muro: 9                   → nueve fotos por página, en tres filas (partials/muro.html)
        anuario: true             → cuadrícula de criaturas que se corren como ventanas
                                    y dejan ver una foto debajo (partials/anuario.html)
-       tablero: true             → fotos clavadas en un corcho de detective, con una
-                                   lupa que revela el color (partials/tablero.html)
      Los datos de cada foto (title, descripcion, lado) van en «resources:».
      ===================================================================== */}}
 {{ define "main" }}
@@ -97,9 +95,6 @@
   {{ if .Params.anuario }}
     {{/* Anuario: criaturas sobre fotos (Guía §6, «Álbum anuario») */}}
     {{ partial "anuario.html" . }}
-  {{ else if .Params.tablero }}
-    {{/* Tablero de detective (Guía §6, «Álbum tablero de detective») */}}
-    {{ partial "tablero.html" . }}
   {{ else if .Params.muro }}
     {{/* Muro: nueve (o seis) fotos por página (Guía §6, «Álbum en muro») */}}
     {{ with $imgs }}{{ partial "muro.html" (dict "pagina" $ "imgs" . "meta" $meta "firmar" $firmarAlbum) }}{{ end }}
