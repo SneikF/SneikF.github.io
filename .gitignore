@@ -5,6 +5,7 @@ ideas/
 # Lista de borradores (la genera ./borradores.sh; no se publica)
 BORRADORES.md
 borradores.sh
+ocultar-borradores.sh
 GUIA.md
 # Guía del blog (Typst) y el PDF que se genera con ella: son personales, no se suben
 Guia-actualizar-blog.typ
