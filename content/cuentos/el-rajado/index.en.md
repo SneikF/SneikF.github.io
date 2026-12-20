@@ -12,6 +12,8 @@ draft: false
 
 1
 
+At first she has to do a bit of everything: clean, wait on customers, take orders; she even learns to take out ribs and tenderloins in a clean cut. Then she moves on to running the storeroom and the books, which is where don Rubén usually is.
+
 "Look, that's him."
 
 "The fat guy?"
@@ -27,8 +29,6 @@ draft: false
 "I'm telling you, Lorenzo, the guy's got money, he just doesn't know how to dress, and being ugly doesn't help either."
 
 Helena starts working at the fat man's butcher shop convinced that the best way out of being poor is to kidnap someone, demand a ransom, rob a bank, or follow a rich man home and clean out everything, down to the trash can; working gets you nowhere.
-
-At first she has to do a bit of everything: clean, wait on customers, take orders; she even learns to take out ribs and tenderloins in a clean cut. Then she moves on to running the storeroom and the books, which is where don Rubén usually is.
 
 
 2
@@ -70,7 +70,7 @@ Don Rubén comes closer, corners her, and pulls a thin chain out of his pocket.
 
 "Look, Helenita, I brought you this little stone," he says as he runs his hands over her neck. "I have a feeling you and I know how to value little treasures."
 
-"You didn't have to, don Rubén," and her stomach turns, tightens. Don Rubén kisses her on the cheek and holds her by the waist; she feels a pair of small hands moving down, down until they touch her hips.
+"You didn't have to, don Rubén," and her stomach turns, it tightens. Don Rubén kisses her on the cheek and holds her by the waist; she feels a pair of small hands moving down, down until they touch her hips.
 
 "Wait, Rubén, let me breathe." She feels like sending everything to hell, kicking him in the balls and running, especially now that she sees that mouth lick its lips and swallow. She wants to spit in his face and shut his mouth with a kick, knock his yellow teeth down his throat.
 
