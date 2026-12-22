@@ -17,6 +17,7 @@
     12. Imágenes y láminas                      §6, §7
     13. Secuencia                               §6, §9 Secuencias
     13b. Muro (nueve o seis fotos)             §6 Muro
+    13c. Trípticos (flechas ↑ ↓)               borrador: fotos/triptico
     14. Álbumes regados                         §6, §9
     15. Visor                                   §6 El visor
     16. Pantallas pequeñas                      §9
@@ -468,8 +469,24 @@ h1.titulo-imagen.circulo svg, h1.titulo-imagen.circulo img { clip-path: circle(5
   margin-top: 2.5rem; padding-top: 1.2rem; font-size: 1.15rem;
   background: var(--linea-lapiz) top / 1000px 12px repeat-x;
 }
-.vecinos a { text-decoration: none; background-image: none; color: var(--grafito); }
-.vecinos a:hover { background-image: var(--este); }
+/* Enlaces a la entrada o el álbum anterior / siguiente («← Anuario»): tenues; al pasar el mouse
+   (o llegar con Tab) se aclaran y resaltan, con su subrayado a lápiz (más abajo, .vecinos a:hover). */
+.vecinos a { text-decoration: none; background-image: none; color: var(--tenue); opacity: 0.7; transition: color 0.4s ease, opacity 0.4s ease; }
+/* Flechas (partials/flecha.html): un dibujo a mano, con el trazo de la letra del blog, en todos lados:
+   «← Anuario», secuencias, muro, visor y trípticos. Toma el color del texto que la rodea.
+     --flecha        = ancho (en el texto, 1.1em: crece con la letra; en los botones, --flecha-boton)
+     stroke-width    = grosor del trazo (2.6 ≈ el de Kalam; más alto = más grueso) */
+/* --flecha-boton: tamaño de las flechas de los botones (secuencias, muro, visor y trípticos):
+   el mismo que la de «← Anuario» (1.1em de su letra de 1.15rem). */
+:root { --flecha-boton: calc(1.15rem * 1.1); }
+.flecha {
+  display: inline-block; width: var(--flecha, 1.1em); height: auto; aspect-ratio: 34 / 20; vertical-align: -0.08em;
+  fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+}
+.flecha-derecha { transform: scaleX(-1); }
+.flecha-arriba { transform: rotate(90deg); }
+.flecha-abajo { transform: rotate(-90deg); }
+.vecinos a:hover, .vecinos a:focus-visible { color: var(--grafito-fuerte); opacity: 1; background-image: var(--este); }
 .toc { font-size: 1.1rem; }
 
 /* ---------- 11. Citas, teoremas, código y tablas (Guía §3) ---------- */
@@ -597,7 +614,7 @@ figure.secuencia-bloque { margin: 0; }
    es la mitad, con 2 el doble y con 0 la descripción queda pegada a las fotos.
    32vh = 32 % del alto de la ventana; 12vh en la secuencia de una foto, que es más alta. */
 .secuencia-bloque .secuencia { --aire: 32vh; padding: calc(var(--aire) * var(--espacio)) 0; }
-.secuencia-bloque .secuencia.una { --aire: 12vh; }
+.secuencia-bloque .secuencia.una { --aire: 20vh; }
 /* En un álbum en secuencia, el espacio de abajo ya lo da el aire de la fila */
 .laminas:has(> .secuencia-bloque) { margin-top: calc(3rem * var(--espacio)); margin-bottom: 0; }
 .secuencia-texto { display: flex; flex-direction: column; gap: 0.3rem; max-width: 40rem; margin: 0 0 calc(1.6rem * var(--espacio)); text-align: left; }
@@ -617,7 +634,7 @@ figure.secuencia-bloque { margin: 0; }
 /* Toda la fila pasa a color a la vez, no foto por foto: con el mouse sobre cualquier foto (o entre
    ellas) y también sobre los botones ‹ ›, para que la foto que entra no llegue en gris */
 .secuencia-ventana:hover img, .secuencia-ventana:has(:focus-visible) img, .secuencia:has(.secuencia-boton:hover) img { filter: none; }
-.secuencia-boton svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.secuencia-boton { --flecha: var(--flecha-boton); }
 .secuencia:not(.activa) .secuencia-boton { display: none; }
 @media (max-width: 48rem) { .secuencia-foto { flex-basis: 100%; } }
 /* Fila ampliada (al tocar una foto; sitio.js «Secuencias»): la misma fila de tres fotos, sobre el
@@ -680,9 +697,71 @@ figure.secuencia-bloque { margin: 0; }
 .muro:not(.activo) .muro-pie { display: none; }
 .muro-pie button { background: none; border: 0; padding: 0.4rem 0.7rem; color: inherit; cursor: pointer; line-height: 0; }
 .muro-pie button:hover { color: var(--grafito-fuerte); }
-.muro-pie svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.muro-pie button { --flecha: var(--flecha-boton); }
 .muro-cuenta { min-width: 3.5rem; text-align: center; }
 @media (max-width: 48rem) { .muro-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; width: 100%; } }
+
+/* ---------- 13c. Trípticos: tres fotos a la vez y flechas ↑ ↓ ----------
+   Plantilla: partials/triptico.html · movimiento: sitio.js «Trípticos».
+   --tamano: tamaño del tríptico. 1 = casi toda la pantalla (96vw de ancho y paneles de hasta
+   72vh de alto); 0.7 = el 70 % de eso (así está); 0.5 = la mitad.
+   --ancho y --alto (del  formato:  del álbum) dan la forma de cada panel. */
+.laminas:has(> .triptico) {
+  --tamano: 0.7;
+  /* --aire: el MISMO espacio arriba (entre el título del álbum y los trípticos) y abajo (entre
+     los trípticos y el enlace al álbum vecino, ← Anuario). 6vh = 6 % del alto de la ventana:
+     así, al abrir, se ven título, fotos y texto, y el enlace queda justo fuera de la pantalla. */
+  --aire: 6vh;
+  width: calc(96vw * var(--tamano)); margin-top: calc(var(--aire) * var(--espacio)); margin-bottom: calc(var(--aire) * var(--espacio));
+}
+/* Una cuadrícula: columnas [↑][trípticos][↓] y filas [texto de arriba][fotos][texto de abajo].
+   Todos los trípticos están en la misma celda, uno encima de otro (los que no se ven, invisibles
+   pero ocupando su lugar, con .oculto); con subgrid comparten las tres filas, así que la fila de
+   arriba mide lo que el texto más alto de arriba, y las fotos y las flechas quedan siempre fijas. */
+.triptico {
+  --alto-max: calc(72vh * var(--tamano, 1)); --hueco: clamp(0.8rem, 2.5vw, 3rem);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
+  column-gap: 1rem; row-gap: 0;
+}
+.triptico-ventana { grid-column: 2; grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
+.triptico-grupo { grid-column: 1; grid-row: 1 / 4; margin: 0; display: grid; grid-template-rows: subgrid; }
+.triptico-grupo.oculto { visibility: hidden; }
+.triptico-ventana.moviendo { overflow: hidden; }   /* mientras se desliza: no se sale de su lugar (sitio.js «Trípticos») */
+.triptico-arriba, .triptico-abajo { display: flex; flex-direction: column; gap: 0.3rem; max-width: 40rem; margin: 0 auto; text-align: center; }
+/* 1.4rem: espacio entre el texto y las fotos (solo si hay texto de ese lado) */
+.triptico-arriba { justify-content: flex-end; }   /* pegado a las fotos */
+.triptico-arriba:not(:empty) { margin-bottom: 1.4rem; }
+.triptico-abajo { justify-content: flex-start; }
+.triptico-abajo:not(:empty) { margin-top: 1.4rem; }
+.triptico-arriba .lamina-descripcion, .triptico-abajo .lamina-descripcion { font-size: inherit; line-height: 1.6; }
+.triptico-paneles {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--hueco); width: 100%; margin: 0 auto;
+  max-width: calc(3 * var(--alto-max) * var(--ancho) / var(--alto) + 2 * var(--hueco));
+}
+.triptico-panel { display: block; border-radius: 0.6rem; overflow: hidden; }
+.triptico-panel img { display: block; width: 100%; height: auto; aspect-ratio: var(--ancho) / var(--alto); object-fit: cover; }
+.triptico-paneles:hover img, .triptico:has(.triptico-boton:hover) img { filter: none; }
+/* Flechas: ↑ a la izquierda del tríptico y ↓ a la derecha, fijas, a media altura de las fotos
+   (la fila del medio de la cuadrícula). El dibujo es la flecha ← → del blog (.flecha). */
+.triptico-boton {
+  grid-row: 2; align-self: center;
+  width: 3rem; height: 3rem; display: grid; place-items: center;
+  background: none; border: 0; color: var(--tenue); cursor: pointer; transition: color 0.3s;
+  --flecha: var(--flecha-boton);
+}
+.triptico-boton[data-paso="-1"] { grid-column: 1; }
+.triptico-boton[data-paso="1"] { grid-column: 3; }
+.triptico-boton:hover { color: var(--grafito-fuerte); }
+/* Sin JavaScript: sin flechas y todos los trípticos visibles, uno debajo de otro */
+.triptico:not(.activa) .triptico-boton { display: none; }
+.triptico:not(.activa) .triptico-ventana { display: flex; flex-direction: column; gap: 4rem; }
+.triptico:not(.activa) .triptico-grupo { display: flex; flex-direction: column; gap: 1.4rem; }
+.triptico:not(.activa) .triptico-grupo.oculto { visibility: visible; }
+@media (max-width: 48rem) {   /* celular: todo el ancho (sin --tamano), paneles y flechas más pequeños */
+  .laminas:has(> .triptico) { width: 96vw; }
+  .triptico { column-gap: 0.2rem; }
+  .triptico-boton { width: 2rem; }
+}
 
 /* ---------- 14. Álbumes: regados como fotos impresas sobre una mesa ----------
    Plantilla: partials/albumes.html (Guía §6, §9). */
@@ -731,6 +810,13 @@ figure.secuencia-bloque { margin: 0; }
 .album.circulo img, .album.circulo svg { border-radius: 50%; }
 .album svg { display: block; width: 100%; height: auto; }
 .album.circulo .album-titulo { inset: 0; border-radius: 50%; }
+/* Portada de un álbum en trípticos (triptico: true; cuál tríptico: portada_triptico): tres fotos verticales lado a lado sobre
+   el mismo papel, con una rayita de aire entre ellas, como un tríptico abierto. Es más ancha
+   que las demás (--ancho-foto × 1.35) para que los paneles no queden muy delgados. */
+.album.album-triptico { width: calc(var(--ancho-foto, 16rem) * 1.35); }
+.album-paneles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.album-paneles img { aspect-ratio: 400 / 650; object-fit: cover; border-radius: 0.2rem; }
+.album.album-triptico:hover .album-paneles img, .album.album-triptico:focus-visible .album-paneles img { filter: none; }
 /* Tamaño propio (portada_ancho: en el encabezado del álbum): manda también en el celular */
 .album.con-ancho { --ancho-foto: var(--ancho-propio) !important; }
 /* Título centrado sobre la portada */
@@ -817,7 +903,7 @@ figure.secuencia-bloque { margin: 0; }
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
 .visor-flecha:hover { opacity: 1; }   /* sin recuadro: solo la flecha, más clara al pasar el mouse */
-.visor-flecha svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.visor-flecha { --flecha: var(--flecha-boton); }
 .visor-anterior { left: 0.6rem; border-radius: 4px; }
 .visor-siguiente { right: 0.6rem; border-radius: 4px; }
 /* Sin flechas cuando no hay a dónde pasar: una sola foto, o un álbum sin  pasar_fotos: true */

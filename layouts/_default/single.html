@@ -76,8 +76,8 @@
        No aparecen en páginas sueltas como «Acerca» (no tienen sección). */}}
   {{ if ne .Section "" }}
   <nav class="vecinos">
-    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ else }}<span></span>{{ end }}
-    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">{{ partial "flecha.html" "izquierda" }} {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ partial "flecha.html" "derecha" }}</a>{{ end }}
   </nav>
   {{ end }}
 </article>

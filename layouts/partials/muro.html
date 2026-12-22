@@ -36,9 +36,9 @@
       {{ end }}
     </div>
     <div class="muro-pie">
-      <button type="button" data-paso="-1" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-paso="-1" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}">{{ partial "flecha.html" "izquierda" }}</button>
       <span class="muro-cuenta" aria-live="polite"></span>
-      <button type="button" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}">{{ partial "flecha.html" "derecha" }}</button>
     </div>
   </div>
 </figure>

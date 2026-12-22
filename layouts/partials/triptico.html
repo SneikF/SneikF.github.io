@@ -1,0 +1,69 @@
+{{/* =====================================================================
+     triptico.html: álbum en trípticos (encabezado  triptico: true ).
+     Las fotos se agrupan de tres en tres, en el orden de «resources:» (y luego
+     alfabético). Cada tríptico se ve en grande (tamaño: --tamano, style.css 13c); con las flechas ↑ ↓
+     (botones o teclado) entra el anterior o el siguiente.
+     El título-texto de cada tríptico se toma de la PRIMERA de sus tres fotos:
+       title               → título del tríptico
+       params.descripcion  → texto que lo acompaña
+     Dónde van el título y el texto (texto_triptico):
+       "arriba"   → título y texto encima de las fotos (sin la línea, así)
+       "abajo"    → título y texto debajo de las fotos
+       "separado" → el título encima y el texto debajo
+       En el encabezado vale para todos los trípticos del álbum; en params de la PRIMERA
+       foto de un tríptico, solo para ese (y manda sobre el encabezado).
+     formato: "800x1300"  en el encabezado → recorte de cada panel (ancho×alto);
+     sin la línea, paneles verticales como en ideas/triptico.md.
+     Movimiento: sitio.js «Trípticos» · estilos: style.css bloque 13c.
+     Recibe: dict "pagina", "imgs" (ordenadas), "meta" (bloques de resources).
+     ===================================================================== */}}
+{{ $p := .pagina }}
+{{ $imgs := .imgs }}
+{{ $meta := .meta }}
+{{ $formato := $p.Params.formato | default "800x1300" }}
+{{ $partes := split $formato "x" }}
+{{ $total := len $imgs }}
+{{ $grupos := div (add $total 2) 3 }}
+<section class="triptico" aria-label="{{ $p.Title }}" style="--ancho: {{ index $partes 0 }}; --alto: {{ index $partes 1 }}">
+  {{/* Flecha ↑ (anterior), a la izquierda del tríptico */}}
+  <button type="button" class="triptico-boton" data-paso="-1" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}">
+    {{ partial "flecha.html" "arriba" }}
+  </button>
+  <div class="triptico-ventana">
+    {{ range $g := seq 0 (sub $grupos 1) }}
+      {{ $desde := mul $g 3 }}
+      {{ $tres := first 3 (after $desde $imgs) }}
+      {{ $m := index $meta (lower (index $tres 0).Name) | default dict }}
+      {{ $mp := $m.params | default dict }}
+      {{ $lugar := lower (printf "%v" ($mp.texto_triptico | default ($p.Params.texto_triptico | default "arriba"))) }}
+      {{/* Cabeza (número y título) y descripción, cada una encima o debajo de las fotos */}}
+      {{ $cabeza := printf `<span class="lamina-numero">%s</span>` (partial "romano.html" (add $g 1)) }}
+      {{ with $m.title }}{{ $cabeza = printf `%s<span class="lamina-minititulo">%s</span>` $cabeza . }}{{ end }}
+      {{ $desc := "" }}
+      {{ with $mp.descripcion }}{{ $desc = printf `<div class="lamina-descripcion">%s</div>` (. | markdownify) }}{{ end }}
+      {{ $arriba := "" }}{{ $abajo := "" }}
+      {{ if eq $lugar "abajo" }}{{ $abajo = add $cabeza $desc }}
+      {{ else if eq $lugar "separado" }}{{ $arriba = $cabeza }}{{ $abajo = $desc }}
+      {{ else }}{{ $arriba = add $cabeza $desc }}{{ end }}
+      {{/* Los trípticos que no se ven llevan «oculto»: siguen ocupando su lugar (invisibles), así
+           el espacio para el texto de arriba y de abajo es el mismo en todos y las fotos y las
+           flechas no se mueven al cambiar (style.css, 13c) */}}
+      <figure class="triptico-grupo{{ if eq $g 0 }} actual{{ else }} oculto{{ end }}" aria-label="{{ add $g 1 }} / {{ $grupos }}">
+        <div class="triptico-arriba">{{ $arriba | safeHTML }}</div>
+        <div class="triptico-paneles">
+          {{ range $tres }}
+            {{ $mg := index $meta (lower .Name) | default dict }}
+            {{ $o := partial "orientar.html" (dict "img" . "girar" (($mg.params | default dict).girar | default .Params.girar)) }}
+            {{ $vista := $o.Fill (printf "%s Center" $formato) }}
+            <span class="triptico-panel"><img src="{{ $vista.RelPermalink }}" width="{{ $vista.Width }}" height="{{ $vista.Height }}" alt="{{ $mg.title }}"{{ if gt $g 0 }} loading="lazy"{{ end }}></span>
+          {{ end }}
+        </div>
+        <div class="triptico-abajo">{{ $abajo | safeHTML }}</div>
+      </figure>
+    {{ end }}
+  </div>
+  {{/* Flecha ↓ (siguiente), a la derecha del tríptico */}}
+  <button type="button" class="triptico-boton" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}">
+    {{ partial "flecha.html" "abajo" }}
+  </button>
+</section>

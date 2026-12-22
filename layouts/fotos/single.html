@@ -5,6 +5,8 @@
                                    cada una dibujada por partials/lamina.html
        secuencia: true           → descripción arriba y una fila circular de fotos
                                    con botones ‹ › (como la Montaña)
+       triptico: true            → tres fotos a la vez, en grande (--tamano en style.css), y flechas ↑ ↓
+                                   que traen el tríptico anterior o el siguiente (partials/triptico.html)
        muro: 9                   → nueve fotos por página, en tres filas (partials/muro.html)
        anuario: true             → cuadrícula de criaturas que se corren como ventanas
                                    y dejan ver una foto debajo (partials/anuario.html)
@@ -95,6 +97,9 @@
   {{ if .Params.anuario }}
     {{/* Anuario: criaturas sobre fotos (Guía §6, «Álbum anuario») */}}
     {{ partial "anuario.html" . }}
+  {{ else if .Params.triptico }}
+    {{/* Trípticos: tres fotos a la vez, en grande, con flechas ↑ ↓ (partials/triptico.html) */}}
+    {{ with $imgs }}{{ partial "triptico.html" (dict "pagina" $ "imgs" . "meta" $meta) }}{{ end }}
   {{ else if .Params.muro }}
     {{/* Muro: nueve (o seis) fotos por página (Guía §6, «Álbum en muro») */}}
     {{ with $imgs }}{{ partial "muro.html" (dict "pagina" $ "imgs" . "meta" $meta "firmar" $firmarAlbum) }}{{ end }}
@@ -134,7 +139,7 @@
       <div class="secuencia{{ if $una }} una{{ end }}">
         {{/* Botón ‹ ; data-paso="-1" le dice a sitio.js que retroceda */}}
         <button type="button" class="secuencia-boton" data-paso="-1" aria-label="{{ i18n "anterior" }}" title="{{ i18n "anterior" }}">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          {{ partial "flecha.html" "izquierda" }}
         </button>
         {{/* La ventana deja ver tres fotos; la pista lleva todas y sitio.js la desliza */}}
         <div class="secuencia-ventana">
@@ -181,7 +186,7 @@
         </div>
         {{/* Botón › ; data-paso="1" avanza */}}
         <button type="button" class="secuencia-boton" data-paso="1" aria-label="{{ i18n "siguiente" }}" title="{{ i18n "siguiente" }}">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          {{ partial "flecha.html" "derecha" }}
         </button>
         {{/* ✕ : solo se ve con la fila ampliada */}}
         {{ if and $ampliar (not $una) }}<button type="button" class="secuencia-cerrar" aria-label="{{ i18n "cerrar" }}" title="{{ i18n "cerrar" }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>{{ end }}
@@ -231,8 +236,8 @@
 
   {{/* Enlaces al álbum anterior y al siguiente */}}
   <nav class="vecinos">
-    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ else }}<span></span>{{ end }}
-    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">{{ partial "flecha.html" "izquierda" }} {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} {{ partial "flecha.html" "derecha" }}</a>{{ end }}
   </nav>
 </article>
 {{ end }}

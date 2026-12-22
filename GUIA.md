@@ -186,7 +186,43 @@ Sin ninguna de estas líneas, el álbum es **normal**: una foto debajo de otra, 
 | `secuencia: true` | Una fila de tres fotos que se recorre con ‹ › | `montana` |
 | `secuencia: "una"` | Una sola foto a la vez, con su texto debajo | `nuevo-album` |
 | `muro: 6` o `muro: 9` | Seis o nueve fotos por página, en filas de tres | — |
+| `triptico: true` | Tres fotos verticales a la vez, en grande; ↑ a la izquierda y ↓ a la derecha | `triptico` (borrador) |
 | `anuario: true` | Doce ventanas, una por mes | `anuario` |
+
+### Álbum en trípticos
+
+Con `triptico: true` el álbum es una tira de trípticos, uno debajo de otro: tres fotos verticales lado a lado, en grande, con un título y un texto arriba. La flecha **↓ (a la derecha)** sube la tira y trae el siguiente; la **↑ (a la izquierda)** la baja y trae el anterior (también ↑ ↓ del teclado). Después del último vuelve el primero.
+
+```yaml
+draft: true                # borrador: no se publica
+triptico: true
+formato: "800x1300"        # forma de cada panel, ancho×alto
+portada_triptico: 1        # qué tríptico es la portada en la página Fotos (1 = I, 2 = II…)
+texto_triptico: "arriba"   # "arriba", "abajo" o "separado" (título arriba, texto abajo)
+resources:
+  - src: "IMG_0158.JPG"    # 1.ª foto del tríptico I: lleva su título y su texto
+    title: "Título del primer tríptico"
+    params:
+      descripcion: "Texto que acompaña a las tres fotos."
+  - src: "IMG_0175.JPG"
+  - src: "IMG_0177.JPG"
+  - src: "IMG_0311.JPG"    # 1.ª foto del tríptico II
+    title: "Título del segundo tríptico"
+    params:
+      texto_triptico: "abajo"   # solo en este tríptico, el texto va debajo
+      descripcion: "Otro texto."
+  - src: "IMG_0327.JPG"
+  - src: "IMG_0329.JPG"
+```
+
+- Las fotos van **de tres en tres**, en el orden de `resources:`. El título y el texto de cada tríptico son los de su **primera** foto.
+- **Título y texto:** lo eliges tú con `texto_triptico`: `"arriba"` (los dos encima; sin la línea, así), `"abajo"` (los dos debajo) o `"separado"` (el título encima y el texto debajo). En el encabezado, para todos; en `params` de la primera foto de un tríptico, solo para ese. En el borrador: I arriba, II abajo, III separado.
+- **Espacio arriba y abajo, simétrico:** el mismo entre el título y el tríptico que entre el tríptico y el enlace al álbum vecino: `--aire: 6vh` en `.laminas:has(> .triptico)` (bloque 13c). Al abrir se ven título, fotos y texto, y el enlace queda justo fuera de la pantalla. `espacio:` en el encabezado los cambia a los dos por igual.
+- **Fotos y flechas fijas:** al cambiar de tríptico no se mueven. Cada tríptico reserva el espacio del texto más alto de arriba y de abajo; si el álbum mezcla opciones, reserva los dos lados.
+- **Velocidad:** el paso de un tríptico a otro dura `--cambio-pagina`, lo mismo que el cambio de página. Los dos trípticos se deslizan a la vez y se funden.
+- **Tamaño:** `--tamano: 0.7` (70 % de la pantalla casi completa; `1` = toda, `0.5` = la mitad), en el bloque 13c de `style.css`.
+- **Portada en la página Fotos:** si no hay portada propia, es el tríptico que elijas con `portada_triptico`, con sus tres fotos en un solo marco.
+- Ejemplo: `content/fotos/triptico/` (**borrador**, con nueve fotos de prueba de la Montaña). Plantilla: `layouts/partials/triptico.html`; movimiento: `sitio.js`, parte «Trípticos». Detalles en la guía PDF, §6.
 
 ### Fotos de un álbum con descripción
 
@@ -371,10 +407,16 @@ También al principio de `style.css`. Más alto = más lento.
 
 | Variable | Qué mide | Ahora |
 |---|---|---|
-| `--cambio-pagina` | el paso de una página a otra, de ES a EN y de claro a oscuro | `6s` |
+| `--cambio-pagina` | el paso de una página a otra, de ES a EN, de claro a oscuro y de un tríptico a otro | `4.5s` |
 | `--primera-vez` | cuánto tarda en aparecer la portada cuando es lo primero que abre el lector | `2s` |
-| `--gris-a-color` | el paso de una foto de gris a color | `6.5s` |
+| `--gris-a-color` | el paso de una foto de gris a color | `4.5s` |
 | `--enderezar` | lo que tarda en enderezarse una portada de álbum | `1.2s` |
+
+### Flechas
+
+Todas las flechas del blog («← Anuario», secuencias, muro, visor y trípticos) son un mismo dibujo a mano, con el trazo de la letra: `layouts/partials/flecha.html` (`{{ partial "flecha.html" "izquierda" }}`; también `"derecha"`, `"arriba"`, `"abajo"`). Tamaño: `1.1em` en el texto y `--flecha-boton` en los botones (igual a la de «← Anuario»); grosor: `stroke-width` en `.flecha` (bloque 10 de `style.css`).
+
+Los enlaces a la entrada o el álbum vecino («← Anuario») se ven tenues (`--tenue`, `opacity: 0.7`) y al pasar el mouse se aclaran y se subrayan: `.vecinos a` y `.vecinos a:hover`, bloque 10 de `style.css`.
 
 ### Botones de idioma y de tema
 
@@ -404,11 +446,18 @@ Son para palabras o frases cortas: lo tachado no se parte entre dos renglones. L
 
 ### Ver los borradores
 
+Un borrador es lo que tiene `draft: true` en su encabezado: se ve con `hugo server -D`, pero no se publica. Para ver la lista, en la terminal:
+
 ```bash
-bash borradores.sh     # escribe BORRADORES.md con todo lo que tiene draft: true
+cd ~/notes/myblog
+bash borradores.sh     # muestra la lista de borradores y la guarda en BORRADORES.md
 ```
 
-`BORRADORES.md` está en `.gitignore`: es solo para ti, no se sube a GitHub ni se publica. Vuelve a correr el script cuando quieras la lista al día.
+La lista aparece en la terminal: los borradores van agrupados por sección, con `[es]` o `[en]`. Al final dice «Guardada también en BORRADORES.md», por si la quieres abrir con un editor. La lista no se actualiza sola, así que vuelve a correr el script cuando la quieras al día. `BORRADORES.md` está en `.gitignore`: es solo para ti.
+
+Con `bash` delante funciona siempre. Para correrlo como `./borradores.sh` tiene que tener permiso de ejecución; si sale *Permission denied*, dáselo una vez con `chmod +x borradores.sh`.
+
+**Los borradores no se suben a GitHub.** Antes de cada commit corre solo `ocultar-borradores.sh` (gancho `.git/hooks/pre-commit`). Ese script anota los borradores en `.git/info/exclude` y Git los ignora: en GitHub no aparecen ni sus nombres. Si toda una carpeta es borrador, se oculta entera, con sus fotos. Los archivos se quedan en tu disco. Lo que pasa a `draft: false` vuelve a añadirse en el siguiente commit. A mano: `./ocultar-borradores.sh`.
 
 ## 4. Publicar
 
@@ -424,7 +473,7 @@ git push
 GitHub construye el sitio solo. En uno o dos minutos está en https://sneikf.github.io.
 El avance se ve en la pestaña **Actions** del repositorio; si sale en rojo, ahí está el error.
 
-Para guardar un borrador sin publicarlo, déjalo con `draft: true`: se sube al repositorio pero no aparece en el sitio.
+Para guardar un borrador sin publicarlo, déjalo con `draft: true`: no aparece en el sitio, y `ocultar-borradores.sh` lo deja fuera del repositorio (mira «Ver los borradores»).
 
 ## Autoría de fotos y textos
 

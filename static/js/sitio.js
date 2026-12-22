@@ -322,6 +322,55 @@
     });
   });
 
+  /* ---------- Trípticos: tres fotos a la vez y flechas ↑ ↓ ----------
+     Los trípticos están uno debajo de otro, como en una tira vertical:
+       ↓ (botón o teclado): la tira sube; el actual sale por arriba y el siguiente entra por abajo.
+       ↑: la tira baja; el actual sale por abajo y el anterior entra por arriba.
+     Los dos se mueven a la vez y se funden un poco (el que sale se apaga, el que entra se enciende).
+     No tiene fin: después del último vuelve el primero. Las flechas no se mueven: la cuadrícula
+     de style.css (13c) deja las fotos siempre en el mismo lugar.
+     Los que no se ven llevan la clase «oculto» (invisibles, pero ocupan su lugar).
+     Dura lo mismo que el cambio de página: --cambio-pagina (bloque 1 de style.css), con la
+     misma curva (ease-in-out). */
+  document.querySelectorAll('section.triptico').forEach(function (tri) {
+    var grupos = Array.prototype.slice.call(tri.querySelectorAll('.triptico-grupo'));
+    var ventana = tri.querySelector('.triptico-ventana');
+    var actual = 0, ocupado = false;
+    tri.classList.add('activa');
+    if (grupos.length < 2) { tri.querySelectorAll('.triptico-boton').forEach(function (b) { b.hidden = true; }); return; }
+    function ir(dir) {
+      if (ocupado) return;
+      var sale = grupos[actual];
+      actual = (actual + dir + grupos.length) % grupos.length;
+      var entra = grupos[actual];
+      sale.classList.remove('actual'); entra.classList.add('actual');
+      entra.classList.remove('oculto');
+      if (!entra.animate) { sale.classList.add('oculto'); return; }
+      ocupado = true;
+      ventana.classList.add('moviendo');   /* recorta lo que queda fuera (style.css, 13c) */
+      var T = duracionCambio() * 1000;     /* en ms */
+      /* Distancia: el alto de la tira más un poco de aire, para que no se toquen */
+      var h = ventana.offsetHeight + 40;
+      var opc = { duration: T, easing: 'ease-in-out' };
+      /* fill: 'forwards' deja al que sale invisible hasta ponerle «oculto» (sin parpadeo) */
+      var va = sale.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + (-dir * h) + 'px)', opacity: 0 }], { duration: T, easing: 'ease-in-out', fill: 'forwards' });
+      entra.animate([{ transform: 'translateY(' + (dir * h) + 'px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], opc)
+        .onfinish = function () { sale.classList.add('oculto'); va.cancel(); ventana.classList.remove('moviendo'); ocupado = false; };
+    }
+    tri.querySelectorAll('.triptico-boton').forEach(function (b) {
+      b.addEventListener('click', function () { ir(Number(b.dataset.paso)); });
+    });
+    /* ↑ ↓ del teclado cuando el tríptico se ve en la pantalla (no si se escribe en un campo) */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+      var r = tri.getBoundingClientRect();
+      if (r.top > innerHeight * 0.3 || r.bottom < innerHeight * 0.7) return;
+      e.preventDefault();
+      ir(e.key === 'ArrowDown' ? 1 : -1);
+    });
+  });
+
   /* ---------- Muro: nueve (o seis) fotos por página ----------
      Las fotos de todas las páginas comparten los mismos lugares de la cuadrícula. Al pasar de
      página, la foto nueva aparece encima de la anterior, en su sitio, una tras otra.

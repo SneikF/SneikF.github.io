@@ -1,0 +1,11 @@
+{{/* =====================================================================
+     flecha.html: la flecha del blog, dibujada a mano para que combine con la letra
+     (Kalam): trazo redondeado, un poco tembloroso y con la punta abierta.
+     Se usa en todas las flechas: «← Anuario / Siguiente →», secuencias, muro, visor
+     y trípticos. Uso:  {{ partial "flecha.html" "izquierda" }}
+       "izquierda" ←   "derecha" →   "arriba" ↑   "abajo" ↓
+     Es un solo dibujo (apunta a la izquierda); las otras direcciones lo giran.
+     Tamaño y grosor: .flecha en style.css (bloque 10, junto a .vecinos).
+     ===================================================================== */}}
+{{ $dir := . | default "izquierda" }}
+<svg class="flecha flecha-{{ $dir }}" viewBox="0 0 34 20" aria-hidden="true" focusable="false"><path d="M32.2 10.9c-3.9-.5-8.6-.3-13.1-.6-4.6-.2-9.6.2-15.6-.1"/><path d="M10.9 3.3C8.6 5.4 6.1 7.7 3.3 10.1c2.3 2.2 5 4.5 7.9 6.9"/></svg>
